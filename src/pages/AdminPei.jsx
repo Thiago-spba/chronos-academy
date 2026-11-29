@@ -7,7 +7,8 @@ import { db } from '../firebase';
 import { auth } from '../firebaseProfessor';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { lerAnoAdmin, salvarAnoAdmin, anosDisponiveis } from '../utils/anoLetivo';
+import { lerAnoAdmin, salvarAnoAdmin } from '../utils/anoLetivo';
+import SelecionarAno from '../components/SelecionarAno';
 import { PEI_INICIAL } from '../utils/peiInicial';
 import AdminCulminancias from '../components/AdminCulminancias';
 
@@ -133,9 +134,7 @@ export default function AdminPei() {
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano</label>
-                <select value={form.ano} onChange={(e) => { salvarAnoAdmin(Number(e.target.value)); setForm({ ...form, ano: Number(e.target.value) }); }} className={inputClass}>
-                  {[...new Set([...anosDisponiveis(), Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
-                </select>
+                <SelecionarAno value={form.ano} onChange={(a) => { salvarAnoAdmin(a); setForm({ ...form, ano: a }); }} className={inputClass} />
               </div>
             </div>
             <button type="submit" disabled={salvando} className="w-full bg-amber-600 text-white py-3 rounded-xl font-bold hover:bg-amber-700 flex items-center justify-center gap-2 text-xs sm:text-sm disabled:opacity-60">

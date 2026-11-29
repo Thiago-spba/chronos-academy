@@ -14,7 +14,8 @@ import { auth, storage } from "../firebaseProfessor";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { lerAnoAdmin, salvarAnoAdmin, anosDisponiveis } from "../utils/anoLetivo";
+import { lerAnoAdmin, salvarAnoAdmin } from "../utils/anoLetivo";
+import SelecionarAno from "../components/SelecionarAno";
 import { lerModulo, chaveModulo, ordenarModulos, tituloModulo, idModulo, acharModulo, opcoesModulos, deveMarcarAndamento, moduloPadraoId } from "../utils/bimestres";
 import RevisaoMaterial from "../components/RevisaoMaterial";
 import { AULAS_ANIMADAS, acharAulaAnimada, ehDisciplinaDeExatas, linkAulaAnimada } from "../utils/aulasAnimadas";
@@ -1139,9 +1140,7 @@ export default function Admin() {
                 <form onSubmit={handleCriarTurma} className="space-y-3">
                   <div>
                     <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano letivo da turma</label>
-                    <select value={novaTurma.anoLetivo} onChange={e => { const a = Number(e.target.value); salvarAnoAdmin(a); setNovaTurma({...novaTurma, anoLetivo: a}); }} className={inputBaseClass}>
-                      {anosDisponiveis().map(a => <option key={a} value={a}>{a}</option>)}
-                    </select>
+                    <SelecionarAno value={novaTurma.anoLetivo} onChange={(a) => { salvarAnoAdmin(a); setNovaTurma({...novaTurma, anoLetivo: a}); }} className={inputBaseClass} />
                   </div>
                   {tipoCriacaoTurma === "unida" ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

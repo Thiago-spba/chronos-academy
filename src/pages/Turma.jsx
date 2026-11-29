@@ -348,7 +348,7 @@ export default function Turma() {
       <div className="mb-10 text-center sm:text-left">
         <h2 className="text-3xl font-black text-stone-800 dark:text-slate-100">{turma.nome}</h2>
         <p className="text-sm font-bold text-amber-600 dark:text-amber-500 uppercase tracking-widest">{turma.disciplina}</p>
-        <div className="mt-3 flex justify-center sm:justify-start"><SeletorAnoLetivo padrao={anoAtual} /></div>
+        <div className="mt-3 flex justify-center sm:justify-start"><SeletorAnoLetivo padrao={anoAtual} anos={[2026, ...modulosOrd.filter(temAulas).map((m) => lerModulo(m).ano)]} /></div>
         {(porSemestre[1] + porSemestre[2]) > 0 && (
           <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2" aria-label={`Aulas dadas em ${anoAtual}`}>
             {[1, 2].map((sem) => (

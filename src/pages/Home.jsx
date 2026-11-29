@@ -271,7 +271,7 @@ export default function Home() {
         </section>
       )}
 
-      <div className="mb-4 px-1"><SeletorAnoLetivo /></div>
+      <div className="mb-4 px-1"><SeletorAnoLetivo anos={[2026, ...Object.values(anosTurmas).map(Number)]} /></div>
 
       <Link to="/pei" className="mb-8 flex items-center justify-between gap-4 p-5 rounded-[2rem] bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-xl transition-all group">
         <div>

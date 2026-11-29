@@ -65,7 +65,7 @@ export default function Pei() {
 
       {!carregando && (
         <>
-          <div className="mb-5 px-1"><SeletorAnoLetivo padrao={ano} /></div>
+          <div className="mb-5 px-1"><SeletorAnoLetivo padrao={ano} anos={[...anos, ...culminancias.map((c) => Number(c.ano) || 2026)]} /></div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
             {disciplinas.map((d) => {

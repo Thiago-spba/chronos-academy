@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Waves, Plus, Edit3, Trash2, X, Save, Eye, EyeOff } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { lerAnoAdmin, salvarAnoAdmin, anosDisponiveis } from '../utils/anoLetivo';
+import { lerAnoAdmin, salvarAnoAdmin } from '../utils/anoLetivo';
+import SelecionarAno from './SelecionarAno';
 import { CULMINANCIAS_INICIAL } from '../utils/peiInicial';
 
 const novoVazio = () => ({ id: '', rotulo: '', titulo: '', descricao: '', url: '', imagem: '', ano: lerAnoAdmin(), ativo: true });
@@ -84,9 +85,7 @@ export default function AdminCulminancias({ avisar }) {
           <input type="url" value={form.imagem} onChange={(e) => setForm({ ...form, imagem: e.target.value })} placeholder="Link da imagem do card (opcional; sem ele o QR Code é gerado sozinho)" className={inputClass} />
           <div>
             <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano</label>
-            <select value={form.ano} onChange={(e) => { salvarAnoAdmin(Number(e.target.value)); setForm({ ...form, ano: Number(e.target.value) }); }} className={inputClass}>
-              {[...new Set([...anosDisponiveis(), Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
+            <SelecionarAno value={form.ano} onChange={(a) => { salvarAnoAdmin(a); setForm({ ...form, ano: a }); }} className={inputClass} />
           </div>
           <button type="submit" disabled={salvando} className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 flex items-center justify-center gap-2 text-xs sm:text-sm disabled:opacity-60">
             <Save className="w-4 h-4" /> {salvando ? 'Salvando...' : 'Salvar'}

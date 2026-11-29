@@ -36,14 +36,17 @@ function turmaAutomatica(id, dados) {
   const t = (nome + ' ' + disc).toLowerCase();
   const fisica = /f[ií]sica/.test(t);
   const mat = /matem[aá]tica/.test(t);
+  const tecnica = dados && dados.grupo === 'ftp';
   return {
     id,
-    grupo: 'fgb',
+    grupo: tecnica ? 'ftp' : 'fgb',
     serie: nome,
     disciplina: disc || (fisica ? 'Física' : mat ? 'Matemática' : 'Turma'),
-    curso: 'Novo Ensino Médio',
-    icone: fisica ? Atom : mat ? Calculator : ScrollText,
-    corBadge: fisica
+    curso: tecnica ? 'Novo Ensino Médio (Hab. Profissional)' : 'Novo Ensino Médio',
+    icone: tecnica ? MonitorPlay : fisica ? Atom : mat ? Calculator : ScrollText,
+    corBadge: tecnica
+      ? 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800'
+      : fisica
       ? 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800'
       : 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800',
     automatica: true,

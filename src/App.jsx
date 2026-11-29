@@ -12,6 +12,7 @@ const AdminFerramentas = lazy(() => import('./pages/AdminFerramentas'));
 const Pei = lazy(() => import('./pages/Pei'));
 const AdminPei = lazy(() => import('./pages/AdminPei'));
 const AdminRegistros = lazy(() => import('./pages/AdminRegistros'));
+const FaixaProfessor = lazy(() => import('./components/FaixaProfessor'));
 const PeiVer = lazy(() => import('./pages/PeiVer'));
 const AdminNomes = lazy(() => import('./pages/AdminNomes'));
 const AulaAnimada = lazy(() => import('./pages/AulaAnimada'));
@@ -160,6 +161,8 @@ export default function App() {
       </main>
 
       {!isAdminRoute && <GlobalFooter />}
+
+      {!isAdminRoute && <Suspense fallback={null}><FaixaProfessor /></Suspense>}
 
       <AvisoConexao admin={isAdminRoute} />
     </div>

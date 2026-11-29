@@ -129,6 +129,7 @@ export default function Admin() {
   const [tipoCriacaoTurma, setTipoCriacaoTurma] = useState("unida");
   const [novaTurma, setNovaTurma] = useState({ 
     anoLetivo: lerAnoAdmin(),
+    formacao: "fgb",
     ano: "2ª Série", 
     letras: "H e L", 
     nomePersonalizado: "", 
@@ -358,6 +359,7 @@ export default function Admin() {
       nome: nomeFinal,
       disciplina: disciplinaFinal,
       anoLetivo: Number(ano),
+      grupo: novaTurma.formacao === "ftp" ? "ftp" : "fgb",
       modulos: [
         { id: `b1-${ano}`, titulo: `1º Bimestre - ${ano}`, abertoPadrao: false, aulas: [] },
         { id: `b2-${ano}`, titulo: `2º Bimestre - ${ano}`, abertoPadrao: false, aulas: [] },
@@ -367,7 +369,7 @@ export default function Admin() {
     };
     await setDoc(doc(db, "chronos", "dados_escola"), nextDb);
     setBancoDados(nextDb);
-    setNovaTurma({ anoLetivo: Number(ano), ano: "2ª Série", letras: "H e L", nomePersonalizado: "", idCurto: "", disciplina: "História", disciplinaOutra: "" });
+    setNovaTurma({ anoLetivo: Number(ano), formacao: novaTurma.formacao, ano: "2ª Série", letras: "H e L", nomePersonalizado: "", idCurto: "", disciplina: "História", disciplinaOutra: "" });
     setToast({ mensagem: `Turma "${nomeFinal}" criada com sucesso!` });
   };
 
@@ -1138,6 +1140,13 @@ export default function Admin() {
                 </div>
 
                 <form onSubmit={handleCriarTurma} className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Formação</label>
+                    <select value={novaTurma.formacao} onChange={e => setNovaTurma({...novaTurma, formacao: e.target.value})} className={inputBaseClass}>
+                      <option value="fgb">Formação Geral Básica</option>
+                      <option value="ftp">Formação Técnica e Profissional</option>
+                    </select>
+                  </div>
                   <div>
                     <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano letivo da turma</label>
                     <SelecionarAno value={novaTurma.anoLetivo} onChange={(a) => { salvarAnoAdmin(a); setNovaTurma({...novaTurma, anoLetivo: a}); }} className={inputBaseClass} />

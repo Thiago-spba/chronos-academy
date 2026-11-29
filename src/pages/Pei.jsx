@@ -3,6 +3,8 @@ import { School, ArrowUpRight } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
+import { useAnoLetivo } from '../utils/anoLetivo';
+import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
 import { PEI_INICIAL, CULMINANCIAS_INICIAL } from '../utils/peiInicial';
 import CardCulminancia from '../components/CardCulminancia';
 
@@ -11,7 +13,7 @@ export const DISCIPLINAS_PEI = ['Matemática', 'O.E. Matemática', 'Robótica', 
 
 export default function Pei() {
   const [itens, setItens] = useState(null);
-  const [anoEscolhido, setAnoEscolhido] = useState(null);
+  const [anoEscolhido] = useAnoLetivo();
   const [discEscolhida, setDiscEscolhida] = useState(null);
   const [culminancias, setCulminancias] = useState(CULMINANCIAS_INICIAL);
 
@@ -34,7 +36,7 @@ export default function Pei() {
   const carregando = itens === null;
   const visiveis = (itens || []).filter((i) => i.ativo !== false);
   const anos = [...new Set([2026, ...visiveis.map((i) => Number(i.ano) || 2026)])].sort((a, b) => b - a);
-  const ano = anos.includes(anoEscolhido) ? anoEscolhido : anos[0];
+  const ano = anoEscolhido ?? anos[0];
   const doAno = visiveis
     .filter((i) => (Number(i.ano) || 2026) === ano)
     .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
@@ -62,22 +64,7 @@ export default function Pei() {
 
       {!carregando && (
         <>
-          {anos.length > 1 && (
-            <div className="flex flex-wrap gap-2 mb-5 px-1">
-              {anos.map((a) => (
-                <button
-                  key={a}
-                  onClick={() => setAnoEscolhido(a)}
-                  className={`px-5 py-2 rounded-xl text-sm font-black border transition-colors ${a === ano ? 'bg-amber-600 text-white border-amber-600 shadow-md' : 'bg-white dark:bg-slate-900 text-stone-600 dark:text-slate-300 border-stone-200 dark:border-slate-800 hover:border-amber-400'}`}
-                >
-                  {a}
-                </button>
-              ))}
-            </div>
-          )}
-          {anos.length === 1 && (
-            <p className="px-2 mb-4 text-xs font-black uppercase tracking-widest text-stone-400 dark:text-slate-500">{ano}</p>
-          )}
+          <div className="mb-5 px-1"><SeletorAnoLetivo padrao={ano} /></div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
             {disciplinas.map((d) => {

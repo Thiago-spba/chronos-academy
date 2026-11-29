@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
 import { ArrowRight, ScrollText, MonitorPlay, Target, Award, Lightbulb, ChevronDown, Sparkles, Bell, Calculator, Atom, School } from 'lucide-react';
 import AnuncioPopup from '../components/AnuncioPopup';
 import NomesFlutuantes from '../components/NomesFlutuantes';
@@ -258,6 +259,8 @@ export default function Home() {
           )}
         </section>
       )}
+
+      <div className="mb-4 px-1"><SeletorAnoLetivo /></div>
 
       <Link to="/pei" className="mb-8 flex items-center justify-between gap-4 p-5 rounded-[2rem] bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-xl transition-all group">
         <div>

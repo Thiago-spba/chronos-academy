@@ -5,6 +5,8 @@ import YouTube from 'react-youtube';
 
 import { db } from '../firebase';
 import { doc, onSnapshot, getDoc } from 'firebase/firestore';
+import { useAnoLetivo } from '../utils/anoLetivo';
+import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
 import { lerModulo, ordenarModulos, unirDuplicados, anoAtualDaTurma, buscarAulas, contarPorSemestre } from '../utils/bimestres';
 import MaterialEstudo from '../components/MaterialEstudo';
 import { acharAulaAnimada, linkAulaAnimada } from '../utils/aulasAnimadas';
@@ -147,6 +149,7 @@ export default function Turma() {
   const aulaAlvoId = searchParams.get('aula');
   const aulaAlvoAplicada = useRef(false);
   const [bancoDados, setBancoDados] = useState(null);
+  const [anoEscolhido] = useAnoLetivo();
   
   const [aulaAtiva, setAulaAtiva] = useState(null);
   const [textosExpandidos, setTextosExpandidos] = useState({});
@@ -256,7 +259,7 @@ export default function Turma() {
   const temMaterial = aulaAtiva ? (aulaAtiva.pdf || (aulaAtiva.pdfs && aulaAtiva.pdfs.length > 0) || aulaAtiva.materialTexto || aulaAtiva.materialProntoPdf) : false;
 
   const modulosOrd = ordenarModulos(unirDuplicados(turma.modulos));
-  const anoAtual = anoAtualDaTurma(turma.modulos);
+  const anoAtual = anoEscolhido ?? anoAtualDaTurma(turma.modulos);
   const temAulas = (m) => (m.aulas || []).length > 0;
   const modulosPrincipais = modulosOrd.filter((m) => {
     const a = lerModulo(m).ano;
@@ -345,6 +348,7 @@ export default function Turma() {
       <div className="mb-10 text-center sm:text-left">
         <h2 className="text-3xl font-black text-stone-800 dark:text-slate-100">{turma.nome}</h2>
         <p className="text-sm font-bold text-amber-600 dark:text-amber-500 uppercase tracking-widest">{turma.disciplina}</p>
+        <div className="mt-3 flex justify-center sm:justify-start"><SeletorAnoLetivo padrao={anoAtual} /></div>
         {(porSemestre[1] + porSemestre[2]) > 0 && (
           <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2" aria-label={`Aulas dadas em ${anoAtual}`}>
             {[1, 2].map((sem) => (
@@ -420,6 +424,9 @@ export default function Turma() {
           <div className="space-y-4">
             {modulosPrincipais.map(renderModulo)}
           </div>
+          {modulosPrincipais.length === 0 && (
+            <p className="text-sm font-semibold text-stone-400 dark:text-slate-500 px-2">Ano letivo {anoAtual}: ainda não há aulas. As dos anos anteriores estão no histórico abaixo.</p>
+          )}
 
           {anosHistorico.length > 0 && (
             <details className="group mt-8 bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">

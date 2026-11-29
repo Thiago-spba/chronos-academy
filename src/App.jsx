@@ -1,6 +1,6 @@
 ﻿import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
-import { GraduationCap, Moon, Sun, ArrowLeft, ChevronDown, ChevronUp, Mail, Cpu, BookOpen, Quote, Lock, Wrench } from 'lucide-react';
+import { GraduationCap, Moon, Sun, ArrowLeft, ChevronDown, ChevronUp, Mail, Cpu, BookOpen, Quote, Lock, Wrench, School } from 'lucide-react';
 import Home from './pages/Home';
 import Turma from './pages/Turma';
 // Telas pesadas ou do professor so sao baixadas quando abertas: a Home e a turma do aluno abrem mais rapido.
@@ -9,6 +9,8 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Pratica = lazy(() => import('./pages/Pratica'));
 const AdminFerramentas = lazy(() => import('./pages/AdminFerramentas'));
+const Pei = lazy(() => import('./pages/Pei'));
+const AdminPei = lazy(() => import('./pages/AdminPei'));
 const AdminNomes = lazy(() => import('./pages/AdminNomes'));
 const AulaAnimada = lazy(() => import('./pages/AulaAnimada'));
 import AvisoConexao from './components/AvisoConexao';
@@ -122,6 +124,9 @@ export default function App() {
               </Link>
             </div>
             <div className="flex items-center gap-2">
+              <Link to="/pei" className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 text-sm font-bold transition-colors">
+                <School className="w-4 h-4" /> <span className="hidden sm:inline">PEI</span>
+              </Link>
               <Link to="/pratica" className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 text-sm font-bold transition-colors">
                 <Wrench className="w-4 h-4" /> <span className="hidden sm:inline">Prática</span>
               </Link>
@@ -141,6 +146,8 @@ export default function App() {
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/painel" element={<Admin />} />
           <Route path="/pratica" element={<Pratica />} />
+          <Route path="/pei" element={<Pei />} />
+          <Route path="/admin/pei" element={<AdminPei />} />
           <Route path="/aula-animada/:id" element={<AulaAnimada />} />
           <Route path="/admin/nomes" element={<AdminNomes />} />
           <Route path="/admin/ferramentas" element={<AdminFerramentas />} />

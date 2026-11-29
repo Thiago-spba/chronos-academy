@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ScrollText, MonitorPlay, Target, Award, Lightbulb, ChevronDown, Sparkles, Bell, Calculator, Atom } from 'lucide-react';
+import { ArrowRight, ScrollText, MonitorPlay, Target, Award, Lightbulb, ChevronDown, Sparkles, Bell, Calculator, Atom, School } from 'lucide-react';
 import AnuncioPopup from '../components/AnuncioPopup';
 import NomesFlutuantes from '../components/NomesFlutuantes';
 import { db } from '../firebase';
@@ -239,6 +239,14 @@ export default function Home() {
           )}
         </section>
       )}
+
+      <Link to="/pei" className="mb-8 flex items-center justify-between gap-4 p-5 rounded-[2rem] bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-xl transition-all group">
+        <div>
+          <h3 className="text-xl font-black text-stone-800 dark:text-slate-100">Escola PEI</h3>
+          <p className="text-sm text-stone-500 dark:text-slate-400 mt-1">Matemática, O.E. Matemática e Robótica: materiais de apoio.</p>
+        </div>
+        <span className="shrink-0 w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-700 dark:text-amber-400"><School className="w-5 h-5" /></span>
+      </Link>
 
       <button
         type="button"

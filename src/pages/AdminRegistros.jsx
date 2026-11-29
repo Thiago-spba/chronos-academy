@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, ArrowLeft, Copy, Check } from 'lucide-react';
-import BotaoTema from '../components/BotaoTema';
 import { db } from '../firebase';
 import { auth } from '../firebaseProfessor';
 import { doc, getDoc } from 'firebase/firestore';
@@ -78,13 +77,12 @@ export default function AdminRegistros() {
     <div className="animate-fade-in pb-12 max-w-3xl mx-auto px-1">
       <div className="flex items-center justify-between gap-3 mb-6">
         <a href="/admin" className="flex items-center gap-1.5 text-sm font-bold text-stone-500 dark:text-slate-400 hover:text-amber-600"><ArrowLeft className="w-4 h-4" /> Admin</a>
-        <BotaoTema />
       </div>
       <div className="flex items-center gap-3 mb-2">
         <span className="w-11 h-11 shrink-0 rounded-2xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-700 dark:text-amber-400"><ClipboardList className="w-5 h-5" /></span>
         <div className="min-w-0">
           <h2 className="text-2xl sm:text-3xl font-black text-stone-800 dark:text-slate-100">Meus registros</h2>
-          <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400">Para copiar e colar na Sala do Futuro. O aluno não vê esta página.</p>
+          <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400">Para copiar e colar na Sala do Futuro.</p>
         </div>
       </div>
 

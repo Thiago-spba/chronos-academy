@@ -21,14 +21,6 @@ export default function AdminLogin() {
   //   do site e o do Firebase, e o login "some" na volta, voltando sempre para esta tela).
   //   Ali usamos signInWithPopup, que sempre funcionou. Se o pop-up for bloqueado,
   //   cai automaticamente no redirect.
-  const ehCelular = () => {
-    const ua = navigator.userAgent || "";
-    return (
-      /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
-      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) // iPad que se apresenta como Mac
-    );
-  };
-
   useEffect(() => {
     let cancelado = false;
     (async () => {
@@ -62,11 +54,9 @@ export default function AdminLogin() {
     setErro("");
     setCarregando(true);
     try {
-      if (ehCelular()) {
-        // A pagina sai daqui e volta pronta (o resultado e tratado no useEffect acima).
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
+      // Tenta sempre o pop-up primeiro (inclusive no celular): o redirect deixou de funcionar nos
+      // navegadores atuais (o login some na volta e a tela se repete). Se o pop-up for bloqueado,
+      // cai no redirect (veja o catch).
       const result = await signInWithPopup(auth, googleProvider);
       if (result.user.email !== ADMIN_EMAIL) {
         await auth.signOut();

@@ -7,7 +7,7 @@ import { db } from '../firebase';
 import { doc, onSnapshot, getDoc } from 'firebase/firestore';
 import { useAnoLetivo, anoPadrao } from '../utils/anoLetivo';
 import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
-import { lerModulo, ordenarModulos, unirDuplicados, anoAtualDaTurma, buscarAulas, contarPorSemestre } from '../utils/bimestres';
+import { andamentoRecente, lerModulo, ordenarModulos, unirDuplicados, anoAtualDaTurma, buscarAulas, contarPorSemestre } from '../utils/bimestres';
 import MaterialEstudo from '../components/MaterialEstudo';
 import { acharAulaAnimada, linkAulaAnimada } from '../utils/aulasAnimadas';
 import { docIdAnimada } from '../utils/aulaGerada';
@@ -280,14 +280,14 @@ export default function Turma() {
           const totalAulasModulo = modulo.aulas.length;
 
           return (
-            <details key={modulo.id} className={`group bg-white dark:bg-slate-900 border rounded-3xl shadow-sm overflow-hidden transition-colors ${modulo.abertoPadrao ? 'border-amber-400 dark:border-amber-500/60 ring-1 ring-amber-400/30' : 'border-stone-200 dark:border-slate-800'}`}>
+            <details key={modulo.id} className={`group bg-white dark:bg-slate-900 border rounded-3xl shadow-sm overflow-hidden transition-colors ${andamentoRecente(modulo) ? 'border-amber-400 dark:border-amber-500/60 ring-1 ring-amber-400/30' : 'border-stone-200 dark:border-slate-800'}`}>
               <summary className="flex items-center justify-between p-5 cursor-pointer bg-stone-50/50 dark:bg-slate-800/30 hover:bg-stone-50 dark:hover:bg-slate-800/80 transition-colors list-none">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-stone-200 dark:bg-slate-950 rounded-lg text-stone-600 dark:text-slate-400 group-open:bg-amber-100 dark:group-open:bg-amber-900/40 group-open:text-amber-700 dark:group-open:text-amber-400 transition-colors"><FolderOpen className="w-5 h-5"/></div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-lg font-bold text-stone-800 dark:text-slate-100">{modulo.titulo}</h3>
-                      {modulo.abertoPadrao && (
+                      {andamentoRecente(modulo) && (
                         <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">Em andamento</span>
                       )}
                     </div>
@@ -388,7 +388,7 @@ export default function Turma() {
             <div
               key={modulo.id}
               title={modulo.titulo}
-              className={`flex-1 h-2 rounded-full transition-colors ${modulo.abertoPadrao ? 'bg-amber-500' : 'bg-stone-200 dark:bg-slate-800'}`}
+              className={`flex-1 h-2 rounded-full transition-colors ${andamentoRecente(modulo) ? 'bg-amber-500' : 'bg-stone-200 dark:bg-slate-800'}`}
             />
           ))}
         </div>

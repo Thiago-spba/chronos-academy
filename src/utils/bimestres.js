@@ -58,6 +58,19 @@ export function acharModulo(modulos, ano, bim) {
   });
 }
 
+// "Em andamento" so aparece para o aluno se saiu aula nova nos ultimos 14 dias.
+// O id de cada aula e "aula_" + Date.now() em base36, dai sai a data de criacao.
+export const DIAS_ANDAMENTO = 14;
+export function andamentoRecente(modulo, agora = Date.now()) {
+  if (!modulo || !modulo.abertoPadrao) return false;
+  const limite = DIAS_ANDAMENTO * 24 * 60 * 60 * 1000;
+  return (modulo.aulas || []).some((a) => {
+    const m = /^aula_([0-9a-z]+)$/i.exec((a && a.id) || '');
+    const t = m ? parseInt(m[1], 36) : 0;
+    return Number.isFinite(t) && t > 0 && agora - t <= limite;
+  });
+}
+
 export function moduloEmAndamento(modulos) {
   return (modulos || []).find((m) => m.abertoPadrao) || null;
 }

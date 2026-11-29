@@ -14,6 +14,7 @@ import { auth, storage } from "../firebaseProfessor";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { lerAnoAdmin, salvarAnoAdmin, anosDisponiveis } from "../utils/anoLetivo";
 import { lerModulo, chaveModulo, ordenarModulos, tituloModulo, idModulo, acharModulo, opcoesModulos, deveMarcarAndamento, moduloPadraoId } from "../utils/bimestres";
 import RevisaoMaterial from "../components/RevisaoMaterial";
 import { AULAS_ANIMADAS, acharAulaAnimada, ehDisciplinaDeExatas, linkAulaAnimada } from "../utils/aulasAnimadas";
@@ -126,6 +127,7 @@ export default function Admin() {
   const [modalTurmas, setModalTurmas] = useState(false);
   const [tipoCriacaoTurma, setTipoCriacaoTurma] = useState("unida");
   const [novaTurma, setNovaTurma] = useState({ 
+    anoLetivo: lerAnoAdmin(),
     ano: "2ª Série", 
     letras: "H e L", 
     nomePersonalizado: "", 
@@ -321,7 +323,7 @@ export default function Admin() {
 
   const handleCriarTurma = async (e) => {
     e.preventDefault();
-    const ano = String(new Date().getFullYear());
+    const ano = String(novaTurma.anoLetivo || lerAnoAdmin());
     const nextDb = { ...bancoDados };
 
     let nomeFinal = "";
@@ -354,6 +356,7 @@ export default function Admin() {
     nextDb[cleanId] = {
       nome: nomeFinal,
       disciplina: disciplinaFinal,
+      anoLetivo: Number(ano),
       modulos: [
         { id: `b1-${ano}`, titulo: `1º Bimestre - ${ano}`, abertoPadrao: false, aulas: [] },
         { id: `b2-${ano}`, titulo: `2º Bimestre - ${ano}`, abertoPadrao: false, aulas: [] },
@@ -363,7 +366,7 @@ export default function Admin() {
     };
     await setDoc(doc(db, "chronos", "dados_escola"), nextDb);
     setBancoDados(nextDb);
-    setNovaTurma({ ano: "2ª Série", letras: "H e L", nomePersonalizado: "", idCurto: "", disciplina: "História", disciplinaOutra: "" });
+    setNovaTurma({ anoLetivo: Number(ano), ano: "2ª Série", letras: "H e L", nomePersonalizado: "", idCurto: "", disciplina: "História", disciplinaOutra: "" });
     setToast({ mensagem: `Turma "${nomeFinal}" criada com sucesso!` });
   };
 
@@ -1134,6 +1137,12 @@ export default function Admin() {
                 </div>
 
                 <form onSubmit={handleCriarTurma} className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano letivo da turma</label>
+                    <select value={novaTurma.anoLetivo} onChange={e => { const a = Number(e.target.value); salvarAnoAdmin(a); setNovaTurma({...novaTurma, anoLetivo: a}); }} className={inputBaseClass}>
+                      {anosDisponiveis().map(a => <option key={a} value={a}>{a}</option>)}
+                    </select>
+                  </div>
                   {tipoCriacaoTurma === "unida" ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>

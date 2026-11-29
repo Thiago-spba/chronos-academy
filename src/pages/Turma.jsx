@@ -5,7 +5,7 @@ import YouTube from 'react-youtube';
 
 import { db } from '../firebase';
 import { doc, onSnapshot, getDoc } from 'firebase/firestore';
-import { useAnoLetivo } from '../utils/anoLetivo';
+import { useAnoLetivo, anoPadrao } from '../utils/anoLetivo';
 import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
 import { lerModulo, ordenarModulos, unirDuplicados, anoAtualDaTurma, buscarAulas, contarPorSemestre } from '../utils/bimestres';
 import MaterialEstudo from '../components/MaterialEstudo';
@@ -259,7 +259,7 @@ export default function Turma() {
   const temMaterial = aulaAtiva ? (aulaAtiva.pdf || (aulaAtiva.pdfs && aulaAtiva.pdfs.length > 0) || aulaAtiva.materialTexto || aulaAtiva.materialProntoPdf) : false;
 
   const modulosOrd = ordenarModulos(unirDuplicados(turma.modulos));
-  const anoAtual = anoEscolhido ?? anoAtualDaTurma(turma.modulos);
+  const anoAtual = anoEscolhido ?? anoPadrao();
   const temAulas = (m) => (m.aulas || []).length > 0;
   const modulosPrincipais = modulosOrd.filter((m) => {
     const a = lerModulo(m).ano;

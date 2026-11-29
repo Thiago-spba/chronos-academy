@@ -3,7 +3,7 @@ import { School, ArrowUpRight } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
-import { useAnoLetivo } from '../utils/anoLetivo';
+import { useAnoLetivo, anoPadrao } from '../utils/anoLetivo';
 import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
 import { PEI_INICIAL, CULMINANCIAS_INICIAL } from '../utils/peiInicial';
 import CardCulminancia from '../components/CardCulminancia';
@@ -36,7 +36,7 @@ export default function Pei() {
   const carregando = itens === null;
   const visiveis = (itens || []).filter((i) => i.ativo !== false);
   const anos = [...new Set([2026, ...visiveis.map((i) => Number(i.ano) || 2026)])].sort((a, b) => b - a);
-  const ano = anoEscolhido ?? anos[0];
+  const ano = anoEscolhido ?? anoPadrao();
   const doAno = visiveis
     .filter((i) => (Number(i.ano) || 2026) === ano)
     .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));

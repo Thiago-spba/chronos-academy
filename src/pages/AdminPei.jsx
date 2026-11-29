@@ -7,12 +7,12 @@ import { db } from '../firebase';
 import { auth } from '../firebaseProfessor';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { lerAnoLetivo, anosDisponiveis } from '../utils/anoLetivo';
+import { lerAnoAdmin, salvarAnoAdmin, anosDisponiveis } from '../utils/anoLetivo';
 import { PEI_INICIAL } from '../utils/peiInicial';
 import AdminCulminancias from '../components/AdminCulminancias';
 
 const gerarId = () => 'pei_' + Date.now().toString(36);
-const novoVazio = () => ({ id: '', titulo: '', descricao: '', url: '', disciplina: '', ano: lerAnoLetivo() ?? 2026, ativo: true });
+const novoVazio = () => ({ id: '', titulo: '', descricao: '', url: '', disciplina: '', ano: lerAnoAdmin(), ativo: true });
 
 export default function AdminPei() {
   const navigate = useNavigate();
@@ -133,7 +133,7 @@ export default function AdminPei() {
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano</label>
-                <select value={form.ano} onChange={(e) => setForm({ ...form, ano: Number(e.target.value) })} className={inputClass}>
+                <select value={form.ano} onChange={(e) => { salvarAnoAdmin(Number(e.target.value)); setForm({ ...form, ano: Number(e.target.value) }); }} className={inputClass}>
                   {[...new Set([...anosDisponiveis(), Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
               </div>

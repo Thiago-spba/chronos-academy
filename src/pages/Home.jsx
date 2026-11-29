@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAnoLetivo, anoPadrao } from '../utils/anoLetivo';
 import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
 import { ArrowRight, ScrollText, MonitorPlay, Target, Award, Lightbulb, ChevronDown, Sparkles, Bell, Calculator, Atom, School } from 'lucide-react';
 import AnuncioPopup from '../components/AnuncioPopup';
@@ -91,8 +92,15 @@ export default function Home() {
   const [recentesAberto, setRecentesAberto] = useState(false);
   const [avisoAtivo, setAvisoAtivo] = useState(false);
   const [turmasExtras, setTurmasExtras] = useState([]);
+  const [anosTurmas, setAnosTurmas] = useState({});
+  const [anoEscolhido] = useAnoLetivo();
+  const anoVisto = anoEscolhido ?? anoPadrao();
+  // Cada turma pertence a um ano (campo anoLetivo); as antigas, sem o campo, sao de 2026.
+  const anoDaTurma = (id) => Number(anosTurmas[id]) || 2026;
   // fixas + automáticas (as novas aparecem primeiro, como a Matemática já faz)
   const todasTurmas = [...turmasExtras, ...turmas];
+  const turmasDoAno = todasTurmas.filter((t) => anoDaTurma(t.id) === anoVisto);
+  const ultimasDoAno = ultimasAulas.filter(({ turma }) => anoDaTurma(turma.id) === anoVisto).slice(0, 6);
 
   // Aulas mais recentes de todas as turmas juntas, para sempre aparecer o que foi postado por último.
   useEffect(() => {
@@ -104,9 +112,12 @@ export default function Home() {
         const lista = [];
         const conhecidas = new Set(turmas.map((t) => t.id));
         const extras = Object.keys(dados)
-          .filter((id) => !conhecidas.has(id) && dados[id] && typeof dados[id] === 'object' && Array.isArray(dados[id].modulos) && dados[id].modulos.some((m) => (m.aulas || []).length > 0))
+          .filter((id) => !conhecidas.has(id) && dados[id] && typeof dados[id] === 'object' && Array.isArray(dados[id].modulos) && (dados[id].anoLetivo || dados[id].modulos.some((m) => (m.aulas || []).length > 0)))
           .map((id) => turmaAutomatica(id, dados[id]));
         if (extras.length) setTurmasExtras(extras);
+        const mapa = {};
+        Object.keys(dados).forEach((id) => { if (dados[id] && dados[id].anoLetivo) mapa[id] = dados[id].anoLetivo; });
+        setAnosTurmas(mapa);
         // "1j" e "2l" sao espelhos automaticos de "1g" e "2h" (mesmo conteudo,
         // replicado ao salvar) — sem este filtro a mesma aula apareceria 2x aqui.
         [...extras, ...turmas].filter((turma) => turma.id !== '1j' && turma.id !== '2l').forEach((turma) => {
@@ -117,7 +128,7 @@ export default function Home() {
           });
         });
         lista.sort((a, b) => b.quando - a.quando);
-        setUltimasAulas(lista.slice(0, 6));
+        setUltimasAulas(lista);
       })
       .catch(() => {});
     return () => { cancelado = true; };
@@ -215,7 +226,7 @@ export default function Home() {
         </div>
       </div>
 
-      {ultimasAulas.length > 0 && (
+      {ultimasDoAno.length > 0 && (
         <section className="mb-10">
           <button
             type="button"
@@ -238,7 +249,7 @@ export default function Home() {
           </button>
           {recentesAberto && (
             <div className="animate-fade-in grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {ultimasAulas.map(({ turma, aula }) => (
+              {ultimasDoAno.map(({ turma, aula }) => (
                 <Link
                   key={aula.id || `${turma.id}-${aula.titulo}`}
                   to={`/turma/${turma.id}${aula.id ? `?aula=${encodeURIComponent(aula.id)}` : ''}`}
@@ -294,14 +305,17 @@ export default function Home() {
 
       {painelAberto && (
         <div className="animate-fade-in space-y-10">
-          {grupos.map((grupo) => (
+          {turmasDoAno.length === 0 && (
+            <p className="text-sm font-semibold text-stone-400 dark:text-slate-500 px-2">Ano letivo {anoVisto}: ainda sem turmas.</p>
+          )}
+          {turmasDoAno.length > 0 && grupos.map((grupo) => (
             <section key={grupo.id}>
               <div className="flex items-center gap-3 mb-4 px-2">
                 <span className="px-3 py-1 rounded-lg text-[11px] font-black tracking-widest bg-stone-800 text-white dark:bg-slate-100 dark:text-slate-900">{grupo.sigla}</span>
                 <h4 className="text-lg font-black text-stone-700 dark:text-slate-200">{grupo.titulo}</h4>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {todasTurmas.filter((t) => t.grupo === grupo.id).map((turma) => {
+        {turmasDoAno.filter((t) => t.grupo === grupo.id).map((turma) => {
           const Icon = turma.icone;
           return (
             /* ATENÇÃO AQUI: Retirei o overflow-hidden para o balão poder sair do card */

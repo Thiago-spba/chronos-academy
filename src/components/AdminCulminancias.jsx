@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { Waves, Plus, Edit3, Trash2, X, Save, Eye, EyeOff } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { lerAnoLetivo, anosDisponiveis } from '../utils/anoLetivo';
+import { lerAnoAdmin, salvarAnoAdmin, anosDisponiveis } from '../utils/anoLetivo';
 import { CULMINANCIAS_INICIAL } from '../utils/peiInicial';
 
-const novoVazio = () => ({ id: '', rotulo: '', titulo: '', descricao: '', url: '', imagem: '', ano: lerAnoLetivo() ?? 2026, ativo: true });
+const novoVazio = () => ({ id: '', rotulo: '', titulo: '', descricao: '', url: '', imagem: '', ano: lerAnoAdmin(), ativo: true });
 
 // Gerenciar as culminancias que aparecem no fim da pagina /pei (documento chronos/culminancias).
 export default function AdminCulminancias({ avisar }) {
@@ -84,7 +84,7 @@ export default function AdminCulminancias({ avisar }) {
           <input type="url" value={form.imagem} onChange={(e) => setForm({ ...form, imagem: e.target.value })} placeholder="Link da imagem do card (opcional; sem ele o QR Code é gerado sozinho)" className={inputClass} />
           <div>
             <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano</label>
-            <select value={form.ano} onChange={(e) => setForm({ ...form, ano: Number(e.target.value) })} className={inputClass}>
+            <select value={form.ano} onChange={(e) => { salvarAnoAdmin(Number(e.target.value)); setForm({ ...form, ano: Number(e.target.value) }); }} className={inputClass}>
               {[...new Set([...anosDisponiveis(), Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </div>

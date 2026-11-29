@@ -11,6 +11,7 @@ const Pratica = lazy(() => import('./pages/Pratica'));
 const AdminFerramentas = lazy(() => import('./pages/AdminFerramentas'));
 const Pei = lazy(() => import('./pages/Pei'));
 const AdminPei = lazy(() => import('./pages/AdminPei'));
+const AdminRegistros = lazy(() => import('./pages/AdminRegistros'));
 const PeiVer = lazy(() => import('./pages/PeiVer'));
 const AdminNomes = lazy(() => import('./pages/AdminNomes'));
 const AulaAnimada = lazy(() => import('./pages/AulaAnimada'));
@@ -150,6 +151,7 @@ export default function App() {
           <Route path="/pei" element={<Pei />} />
           <Route path="/pei/ver" element={<PeiVer />} />
           <Route path="/admin/pei" element={<AdminPei />} />
+          <Route path="/admin/registros" element={<AdminRegistros />} />
           <Route path="/aula-animada/:id" element={<AulaAnimada />} />
           <Route path="/admin/nomes" element={<AdminNomes />} />
           <Route path="/admin/ferramentas" element={<AdminFerramentas />} />

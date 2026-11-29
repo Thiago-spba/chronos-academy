@@ -12,6 +12,7 @@ export default function Pei() {
   const [itens, setItens] = useState(null);
   const [anoEscolhido, setAnoEscolhido] = useState(null);
   const [discEscolhida, setDiscEscolhida] = useState(null);
+  const [verCard, setVerCard] = useState(false);
 
   useEffect(() => {
     async function carregar() {
@@ -120,12 +121,27 @@ export default function Pei() {
           >
             <span className="shrink-0 w-11 h-11 rounded-xl bg-emerald-600 flex items-center justify-center text-white"><Waves className="w-5 h-5" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Culminância 2026</span>
+              <span className="block text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Eletivas · Culminância 2026</span>
               <span className="block text-sm sm:text-base font-black text-stone-800 dark:text-slate-100 leading-snug">Escola Esponja: o telhado que respira</span>
-              <span className="block text-xs text-stone-500 dark:text-slate-400 mt-0.5 leading-snug">Projeto da escola sobre Cidade Esponja, com 3D e visão 360°.</span>
+              <span className="block text-xs text-stone-500 dark:text-slate-400 mt-0.5 leading-snug">Cidade Esponja e telhado verde, com 3D e visão 360°.</span>
             </span>
             <ArrowUpRight className="shrink-0 w-5 h-5 text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
+          <button
+            type="button"
+            onClick={() => setVerCard((v) => !v)}
+            className="mt-2 ml-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+          >
+            {verCard ? 'Esconder o card' : 'Ver o card com QR Code'}
+          </button>
+          {verCard && (
+            <img
+              src="/escola-esponja-card.jpg"
+              alt="Card da culminância Escola Esponja com QR Code para a apresentação"
+              loading="lazy"
+              className="mt-3 w-full max-w-xs rounded-2xl border border-stone-200 dark:border-slate-800 shadow-lg"
+            />
+          )}
         </>
       )}
     </div>

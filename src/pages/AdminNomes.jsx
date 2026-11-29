@@ -4,7 +4,7 @@ import { ArrowLeft, Save, Upload, Trash2, Plus, AlertTriangle, ExternalLink } fr
 import { db } from '../firebase';
 import { auth } from '../firebaseProfessor';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { Toast } from '../components/Notificacao';
 
 // Tela para cadastrar os primeiros nomes que aparecem deslizando na pagina inicial.
@@ -58,10 +58,11 @@ export default function AdminNomes() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && user.email === "thiago.rpba@gmail.com") {
         setAutenticado(true);
         carregar();
       } else {
+        if (user) signOut(auth); // conta sem permissao: desloga na hora
         navigate('/admin');
       }
     });

@@ -9,7 +9,7 @@ import {
 import { db } from '../firebase';
 import { auth } from '../firebaseProfessor';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { ANO_LEGADO, idModulo, tituloModulo, ordenarModulos, moduloEmAndamento, lerModulo, opcoesModulos } from '../utils/bimestres';
 import SeletorBimestre from '../components/SeletorBimestre';
 import { aplicarFerramenta } from '../utils/ferramentas';
@@ -71,10 +71,11 @@ export default function AdminFerramentas() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && user.email === "thiago.rpba@gmail.com") {
         setAutenticado(true);
         carregar();
       } else {
+        if (user) signOut(auth); // conta sem permissao: desloga na hora
         navigate('/admin');
       }
     });

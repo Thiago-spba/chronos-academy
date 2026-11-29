@@ -6,7 +6,7 @@ import { Toast } from '../components/Notificacao';
 import { db } from '../firebase';
 import { auth } from '../firebaseProfessor';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { DISCIPLINAS_PEI } from './Pei';
 import { PEI_INICIAL } from '../utils/peiInicial';
 
@@ -27,10 +27,11 @@ export default function AdminPei() {
 
   useEffect(() => {
     const cancelar = onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && user.email === "thiago.rpba@gmail.com") {
         setAutenticado(true);
         carregar();
       } else {
+        if (user) signOut(auth); // conta sem permissao: desloga na hora
         navigate('/admin');
       }
     });

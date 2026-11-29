@@ -595,8 +595,8 @@ export default function Admin() {
     const total = novos.length + salvos.length;
     const texto = textoColadoIA.trim();
     const completo = modoIA === "seduc";
-    if (total === 0 && !texto) {
-      setToast({ mensagem: "Anexe um PDF (ou cole o texto do material) antes de preencher com IA.", erro: true });
+    if (total === 0 && !texto && !(completo && (form.titulo.trim() || prioridadesIA.trim()))) {
+      setToast({ mensagem: "Anexe um PDF, cole o texto ou escreva o título/tema da aula antes de preencher com IA.", erro: true });
       return;
     }
     if (total > 5) {
@@ -1945,11 +1945,11 @@ export default function Admin() {
                       {modoIA === "seduc" && (
                         <input disabled={salvando || gerandoMaterial} value={prioridadesIA} onChange={e => setPrioridadesIA(e.target.value)} placeholder="Tópicos prioritários (opcional). Ex.: causas; consequências" className={inputBaseClass} />
                       )}
-                      <textarea rows={2} disabled={salvando || gerandoMaterial} value={textoColadoIA} onChange={e => setTextoColadoIA(e.target.value)} placeholder="Sem PDF? Cole aqui o texto do material (opcional)" className={`${inputBaseClass} resize-y`} />
+                      <textarea rows={2} disabled={salvando || gerandoMaterial} value={textoColadoIA} onChange={e => setTextoColadoIA(e.target.value)} placeholder="Sem PDF? Cole o texto do material, ou deixe vazio e escreva só o título/tema da aula" className={`${inputBaseClass} resize-y`} />
                       <button
                         type="button"
                         onClick={preencherComIA}
-                        disabled={gerandoMaterial || salvando || carregandoMaterial || (qtdAnexosIA === 0 && !textoColadoIA.trim())}
+                        disabled={gerandoMaterial || salvando || carregandoMaterial || (qtdAnexosIA === 0 && !textoColadoIA.trim() && !(modoIA === "seduc" && (form.titulo.trim() || prioridadesIA.trim())))}
                         className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors"
                       >
                         {gerandoMaterial

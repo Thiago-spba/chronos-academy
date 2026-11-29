@@ -121,6 +121,13 @@ ${JSON.stringify(lista, null, 1)}
 `;
 }
 
+const REGRAS_CLAREZA = `COMO ESCREVER (o texto e lido pelo aluno, sozinho no celular, e tambem serve de base para o professor explicar em sala):
+- Linguagem simples e curta, adequada a idade (Fundamental II ou Ensino Medio) e a alunos com dificuldade de leitura.
+- Defina toda palavra tecnica ANTES de usa-la, do mais basico para o mais complexo. Nunca explique um termo com outro que ainda nao foi explicado.
+- Sempre diga "para que serve" com uma situacao do dia a dia.
+- Em Matematica: rigor total (definicoes e formulas corretas, sem aproximar sem avisar) e passo a passo como o professor faz no quadro, com todos os dados no enunciado de cada exemplo, do facil ao dificil. Mostre o porque de cada passo.
+- Nao use jargao, nao use frases longas, uma ideia por frase.`;
+
 const REGRAS_FIDELIDADE = `REGRAS OBRIGATORIAS (fidelidade ao material):
 1. Use SOMENTE as informacoes que estao no material fornecido. Nao invente fatos, datas, nomes, numeros, formulas, citacoes nem exemplos.
 2. Simplifique a linguagem sem mudar o sentido. Se simplificar deixaria uma informacao imprecisa, mantenha o termo tecnico e explique-o.
@@ -136,18 +143,27 @@ const FORMATO_CAMPOS = `  "campos": {
     "registro": "1 frase curta e simples (no maximo 30 palavras) dizendo o que foi trabalhado na aula, para o professor colar no registro de aula da Sala do Futuro (ex.: 'Aula sobre o Tratado de Tordesilhas e a divisao de terras entre Portugal e Espanha.')"
   }`;
 
+const REGRAS_SEM_MATERIAL = `REGRAS (sem material anexado, so o tema):
+1. Escreva a partir do tema e do titulo, com conhecimento padrao de livro didatico e do curriculo paulista. Seja correto e conservador: so afirme o que e consenso. Nao invente datas, numeros, citacoes nem nomes.
+2. Como nao ha material de origem, marque TUDO o que escrever com "complemento": true (inclusive "contextoComplemento": true).
+3. Em "avisos", inclua sempre: "Conteudo gerado so a partir do tema, sem material de origem. Confira tudo antes de publicar."
+4. Se o tema for amplo ou ambiguo, escreva em "avisos" o que voce assumiu.`;
+
 function montarPrompt({ modo, tituloAula, disciplina, prioridades, qtdPdfs, temTexto, exemplos }) {
+  const semMaterial = qtdPdfs === 0 && !temTexto;
   const fontes = [];
   if (qtdPdfs === 1) fontes.push("o PDF anexado");
   if (qtdPdfs > 1) fontes.push(`os ${qtdPdfs} PDFs anexados`);
   if (temTexto) fontes.push("o texto colado pelo professor (entre as marcas <material> e </material>)");
+  if (semMaterial) fontes.push("o tema informado pelo professor (nao ha material anexado)");
 
-  const cabecalho = `Voce vai ajudar um professor do ensino medio da rede estadual de Sao Paulo a publicar uma aula, a partir de ${fontes.join(" e ")}.
+  const cabecalho = `Voce vai ajudar um professor da rede estadual de Sao Paulo (Fundamental II, Ensino Medio e escola de tempo integral) a publicar uma aula, a partir de ${fontes.join(" e ")}.
 ${tituloAula ? `Titulo que o professor ja escreveu: "${tituloAula}".` : ""}
 ${disciplina ? `Disciplina: ${disciplina}.` : ""}
 Os alunos leem no celular, em casa. Tudo deve ser curto, em linguagem simples e clara, em portugues do Brasil.
 ${blocoExemplos(exemplos)}
-${REGRAS_FIDELIDADE}`;
+${REGRAS_CLAREZA}
+${semMaterial ? REGRAS_SEM_MATERIAL : REGRAS_FIDELIDADE}`;
 
   if (modo === "campos") {
     return `${cabecalho}
@@ -293,8 +309,9 @@ export default async function handler(req, res) {
   if (erro) return res.status(400).json({ erro });
 
   const textoMaterial = texto(textoColado, MAX_TEXTO);
-  if (documentos.length === 0 && !textoMaterial) {
-    return res.status(400).json({ erro: "Anexe um PDF ou cole o texto do material." });
+  const temTema = modo === "completo" && (texto(tituloAula, 200) || texto(prioridades, 1000));
+  if (documentos.length === 0 && !textoMaterial && !temTema) {
+    return res.status(400).json({ erro: "Anexe um PDF, cole o texto do material ou informe o titulo/tema da aula." });
   }
 
   const prompt = montarPrompt({

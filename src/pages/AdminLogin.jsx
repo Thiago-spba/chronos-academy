@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, GraduationCap, AlertCircle } from "lucide-react";
 import { auth, googleProvider } from "../firebaseProfessor";
-import { signInWithPopup, signInWithRedirect, getRedirectResult } from "firebase/auth";
+import { signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "firebase/auth";
 
 const ADMIN_EMAIL = "thiago.rpba@gmail.com"; // único e-mail com acesso ao painel
 
@@ -21,6 +21,14 @@ export default function AdminLogin() {
   //   do site e o do Firebase, e o login "some" na volta, voltando sempre para esta tela).
   //   Ali usamos signInWithPopup, que sempre funcionou. Se o pop-up for bloqueado,
   //   cai automaticamente no redirect.
+  // Ja esta logado como professor (a sessao fica salva no aparelho): vai direto para o painel.
+  useEffect(() => {
+    const cancelar = onAuthStateChanged(auth, (user) => {
+      if (user && user.email === ADMIN_EMAIL) navigate("/admin/painel", { replace: true });
+    });
+    return () => cancelar();
+  }, [navigate]);
+
   useEffect(() => {
     let cancelado = false;
     (async () => {

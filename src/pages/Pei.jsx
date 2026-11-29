@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { School, ExternalLink, Sparkles } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
+import { Link } from 'react-router-dom';
+import { PEI_INICIAL } from '../utils/peiInicial';
 
 // Materiais prontos da escola PEI (links). Ficam no documento chronos/pei, agrupados por ano e disciplina.
-export const DISCIPLINAS_PEI = ['Matemática', 'O.E. Matemática', 'Robótica'];
+export const DISCIPLINAS_PEI = ['Matemática', 'O.E. Matemática', 'Robótica', 'Educação Financeira'];
 
 export default function Pei() {
   const [itens, setItens] = useState(null);
@@ -14,10 +16,10 @@ export default function Pei() {
     async function carregar() {
       try {
         const snap = await getDoc(doc(db, 'chronos', 'pei'));
-        setItens(snap.exists() && Array.isArray(snap.data().itens) ? snap.data().itens : []);
+        setItens(snap.exists() ? (Array.isArray(snap.data().itens) ? snap.data().itens : []) : PEI_INICIAL);
       } catch (e) {
         console.error('Erro ao carregar materiais da PEI:', e);
-        setItens([]);
+        setItens(PEI_INICIAL);
       }
     }
     carregar();
@@ -69,11 +71,9 @@ export default function Pei() {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       {lista.map((f) => (
-                        <a
+                        <Link
                           key={f.id}
-                          href={f.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          to={`/pei/ver?u=${encodeURIComponent(f.url)}&t=${encodeURIComponent(f.titulo)}`}
                           className="group bg-white dark:bg-slate-900 rounded-[2rem] border border-stone-200 dark:border-slate-800 hover:shadow-2xl hover:border-amber-400 dark:hover:border-amber-500/50 transition-all duration-300 flex flex-col p-6"
                         >
                           <div className="flex items-start justify-between mb-3">
@@ -84,7 +84,7 @@ export default function Pei() {
                           <div className="flex items-center gap-2 text-sm font-bold text-amber-600 dark:text-amber-400 group-hover:gap-3 transition-all pt-4 mt-auto border-t border-stone-100 dark:border-slate-800">
                             Abrir material <ExternalLink className="w-4 h-4" />
                           </div>
-                        </a>
+                        </Link>
                       ))}
                     </div>
                   )}

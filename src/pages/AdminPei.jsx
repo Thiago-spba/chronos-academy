@@ -8,6 +8,7 @@ import { auth } from '../firebaseProfessor';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { DISCIPLINAS_PEI } from './Pei';
+import { PEI_INICIAL } from '../utils/peiInicial';
 
 const gerarId = () => 'pei_' + Date.now().toString(36);
 const anoAtual = new Date().getFullYear();
@@ -40,7 +41,7 @@ export default function AdminPei() {
   async function carregar() {
     try {
       const snap = await getDoc(doc(db, 'chronos', 'pei'));
-      setItens(snap.exists() && Array.isArray(snap.data().itens) ? snap.data().itens : []);
+      setItens(snap.exists() ? (Array.isArray(snap.data().itens) ? snap.data().itens : []) : PEI_INICIAL);
     } catch (e) {
       console.error(e);
       setItens([]);

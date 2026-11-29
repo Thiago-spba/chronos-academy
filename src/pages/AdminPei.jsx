@@ -9,6 +9,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { DISCIPLINAS_PEI } from './Pei';
 import { PEI_INICIAL } from '../utils/peiInicial';
+import AdminCulminancias from '../components/AdminCulminancias';
 
 const gerarId = () => 'pei_' + Date.now().toString(36);
 const anoAtual = new Date().getFullYear();
@@ -164,6 +165,8 @@ export default function AdminPei() {
             </div>
           ))}
         </div>
+
+        <AdminCulminancias avisar={setToast} />
       </div>
     </div>
   );

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { School, Waves, ArrowUpRight } from 'lucide-react';
+import { School, ArrowUpRight } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
-import { PEI_INICIAL } from '../utils/peiInicial';
+import { PEI_INICIAL, CULMINANCIAS_INICIAL } from '../utils/peiInicial';
+import CardCulminancia from '../components/CardCulminancia';
 
 // Materiais prontos da escola PEI (links). Ficam no documento chronos/pei, agrupados por ano e disciplina.
 export const DISCIPLINAS_PEI = ['Matemática', 'O.E. Matemática', 'Robótica', 'Educação Financeira'];
@@ -12,7 +13,7 @@ export default function Pei() {
   const [itens, setItens] = useState(null);
   const [anoEscolhido, setAnoEscolhido] = useState(null);
   const [discEscolhida, setDiscEscolhida] = useState(null);
-  const [verCard, setVerCard] = useState(false);
+  const [culminancias, setCulminancias] = useState(CULMINANCIAS_INICIAL);
 
   useEffect(() => {
     async function carregar() {
@@ -25,6 +26,9 @@ export default function Pei() {
       }
     }
     carregar();
+    getDoc(doc(db, 'chronos', 'culminancias'))
+      .then((snap) => { if (snap.exists() && Array.isArray(snap.data().itens)) setCulminancias(snap.data().itens); })
+      .catch(() => {});
   }, []);
 
   const carregando = itens === null;
@@ -38,6 +42,7 @@ export default function Pei() {
   const primeiraComItens = disciplinas.find((d) => doAno.some((i) => i.disciplina === d)) || disciplinas[0];
   const disc = disciplinas.includes(discEscolhida) ? discEscolhida : primeiraComItens;
   const lista = doAno.filter((i) => i.disciplina === disc);
+  const culminanciasDoAno = culminancias.filter((c) => c.ativo !== false && (Number(c.ano) || 2026) === ano);
 
   return (
     <div className="animate-fade-in pb-12">
@@ -113,35 +118,7 @@ export default function Pei() {
             </div>
           )}
 
-          <a
-            href="https://thiago-spba.github.io/escola-esponja/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-10 flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-sky-50 dark:from-emerald-950/30 dark:to-sky-950/30 border border-emerald-200/70 dark:border-emerald-900/50 hover:shadow-lg transition-all group"
-          >
-            <span className="shrink-0 w-11 h-11 rounded-xl bg-emerald-600 flex items-center justify-center text-white"><Waves className="w-5 h-5" /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Eletivas · Culminância 2026</span>
-              <span className="block text-sm sm:text-base font-black text-stone-800 dark:text-slate-100 leading-snug">Escola Esponja: o telhado que respira</span>
-              <span className="block text-xs text-stone-500 dark:text-slate-400 mt-0.5 leading-snug">Cidade Esponja e telhado verde, com 3D e visão 360°.</span>
-            </span>
-            <ArrowUpRight className="shrink-0 w-5 h-5 text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </a>
-          <button
-            type="button"
-            onClick={() => setVerCard((v) => !v)}
-            className="mt-2 ml-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
-          >
-            {verCard ? 'Esconder o card' : 'Ver o card com QR Code'}
-          </button>
-          {verCard && (
-            <img
-              src="/escola-esponja-card.jpg"
-              alt="Card da culminância Escola Esponja com QR Code para a apresentação"
-              loading="lazy"
-              className="mt-3 w-full max-w-xs rounded-2xl border border-stone-200 dark:border-slate-800 shadow-lg"
-            />
-          )}
+          {culminanciasDoAno.map((c) => <CardCulminancia key={c.id} c={c} />)}
         </>
       )}
     </div>

@@ -19,3 +19,17 @@ export const PEI_INICIAL = [
   L('Robótica', 'Casa Inteligente: SE… ENTÃO… SENÃO', '1º ano: decisões no micro:bit com sensores de luz, temperatura e botão.', 'https://thiago-spba.github.io/casa-inteligente-1ano/'),
   L('Matemática', 'Regra de três composta', '8º ano: regra de três composta, diferenciando grandezas diretas e inversas.', 'https://acheox-mat.netlify.app/'),
 ].map((i, n) => ({ ...i, id: 'pei_ini_' + n, ordem: n }));
+
+// Culminancias iniciais (documento chronos/culminancias). Valem so ate o primeiro salvamento pelo painel.
+export const CULMINANCIAS_INICIAL = [
+  {
+    id: 'cul_esponja_2026',
+    rotulo: 'Eletivas · Culminância 2026',
+    titulo: 'Escola Esponja: o telhado que respira',
+    descricao: 'Cidade Esponja e telhado verde, com 3D e visão 360°.',
+    url: 'https://thiago-spba.github.io/escola-esponja/',
+    imagem: '/escola-esponja-card.jpg',
+    ano: 2026,
+    ativo: true,
+  },
+];

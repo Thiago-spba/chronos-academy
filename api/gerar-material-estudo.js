@@ -9,6 +9,8 @@ import { CATALOGO_ICONES, chaveIcone } from "../src/utils/catalogoIcones.js";
 
 const FIREBASE_API_KEY = "AIzaSyBg2AEb82yO5Sk2TPuITfdPRscoDr-P2P8";
 const MODEL = "claude-haiku-4-5-20251001";
+// Sem PDF/texto de origem a IA escreve de memoria: usa o modelo mais forte e uma segunda leitura de conferencia.
+const MODEL_FORTE = "claude-sonnet-5-5";
 const MAX_PDF_BYTES = 8 * 1024 * 1024; // 8MB
 const MAX_PDFS = 5;
 const MAX_TOTAL_BYTES = 20 * 1024 * 1024; // 20MB somados
@@ -126,7 +128,8 @@ const REGRAS_CLAREZA = `COMO ESCREVER (o texto e lido pelo aluno, sozinho no cel
 - Defina toda palavra tecnica ANTES de usa-la, do mais basico para o mais complexo. Nunca explique um termo com outro que ainda nao foi explicado.
 - Sempre diga "para que serve" com uma situacao do dia a dia.
 - Em Matematica: rigor total (definicoes e formulas corretas, sem aproximar sem avisar) e passo a passo como o professor faz no quadro, com todos os dados no enunciado de cada exemplo, do facil ao dificil. Mostre o porque de cada passo.
-- Nao use jargao, nao use frases longas, uma ideia por frase.`;
+- Nao use jargao, nao use frases longas, uma ideia por frase.
+- SEJA BREVE: a aula dura cerca de 50 minutos e muitas vezes sao duas aulas seguidas, entao cada aula e curta. Va direto ao essencial; secoes de 2 a 3 frases; so os termos realmente necessarios.`;
 
 const REGRAS_FIDELIDADE = `REGRAS OBRIGATORIAS (fidelidade ao material):
 1. Use SOMENTE as informacoes que estao no material fornecido. Nao invente fatos, datas, nomes, numeros, formulas, citacoes nem exemplos.
@@ -145,8 +148,8 @@ const FORMATO_CAMPOS = `  "campos": {
 
 const REGRAS_SEM_MATERIAL = `REGRAS (sem material anexado, so o tema):
 1. Escreva a partir do tema e do titulo, com conhecimento padrao de livro didatico e do curriculo paulista. Seja correto e conservador: so afirme o que e consenso. Nao invente datas, numeros, citacoes nem nomes.
-2. Como nao ha material de origem, marque TUDO o que escrever com "complemento": true (inclusive "contextoComplemento": true).
-3. Em "avisos", inclua sempre: "Conteudo gerado so a partir do tema, sem material de origem. Confira tudo antes de publicar."
+2. Nao ha material para comparar, entao use "complemento": false em tudo.
+3. Em "avisos", escreva SOMENTE duvidas reais e especificas (ex.: "nao tenho certeza desta data"). Se nao ha duvida, deixe a lista vazia. Nunca escreva avisos genericos.
 4. Se o tema for amplo ou ambiguo, escreva em "avisos" o que voce assumiu.`;
 
 function montarPrompt({ modo, tituloAula, disciplina, prioridades, qtdPdfs, temTexto, exemplos }) {
@@ -207,7 +210,7 @@ ${FORMATO_CAMPOS},
     "contextoComplemento": false,
     "icones": ["chave1", "chave2", "chave3"],
     "secoes": [
-      { "titulo": "titulo da secao", "texto": "de 2 a 5 frases curtas e claras", "parte": 1, "complemento": false, "comparacao": null }
+      { "titulo": "titulo da secao", "texto": "de 2 a 3 frases curtas e claras", "parte": 1, "complemento": false, "comparacao": null }
     ],
     "termos": [
       { "termo": "palavra exatamente como aparece no texto", "definicao": "1 ou 2 frases simples", "complemento": false }
@@ -216,12 +219,12 @@ ${FORMATO_CAMPOS},
   "avisos": ["pontos que o professor precisa conferir (pode ser lista vazia)"]
 }
 
-Limites do material: de ${minSecoes} a ${maxSecoes} secoes; de 3 a 15 termos.`;
+Limites do material: de ${minSecoes} a ${maxSecoes} secoes; de 3 a 8 termos.`;
 }
 
 // Mais materiais anexados = mais secoes (para caber todos com o mesmo peso).
 function limitesSecoes(partes) {
-  if (partes <= 1) return { minSecoes: 3, maxSecoes: 8 };
+  if (partes <= 1) return { minSecoes: 3, maxSecoes: 5 };
   return { minSecoes: Math.min(3 * partes, 10), maxSecoes: Math.min(5 * partes, 12) };
 }
 
@@ -292,7 +295,40 @@ function normalizarAvisos(lista) {
     .slice(0, 10);
 }
 
+// Revisor: recebe o JSON gerado e devolve a versao corrigida. Se der qualquer problema, devolve null (fica a original).
+async function revisarRigor(bruto, { disciplina, tituloAula, restanteMs }) {
+  if (restanteMs < 8000) return null; // sem tempo: a funcao da Vercel para em 60 s
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), Math.min(24000, restanteMs));
+  try {
+    const pedido = `Voce e um revisor rigoroso de ${disciplina || "uma disciplina"} da rede estadual de Sao Paulo. Abaixo esta uma aula${tituloAula ? ` ("${tituloAula}")` : ""} escrita por outra IA sem material de origem. Confira CADA afirmacao: definicoes, formulas, datas, nomes, contas (refaca todas), ordem dos conceitos (toda palavra definida antes de ser usada) e adequacao a idade. Corrija o que estiver errado ou impreciso, mantendo a linguagem simples e o texto curto (nao alongue). Nao mude o que ja esta certo.
+Devolva SOMENTE o JSON completo, no MESMO formato recebido (campos, material, avisos), ja corrigido. Em "avisos" coloque apenas duvidas reais e especificas que voce nao consegue resolver; se nao houver, lista vazia.
+
+JSON:
+${JSON.stringify({ campos: bruto.campos, material: bruto.material, avisos: [] })}`;
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: MODEL_FORTE, max_tokens: 5000, messages: [{ role: "user", content: pedido }] }),
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const t = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    const m = t.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const j = JSON.parse(m[0]);
+    if (!j?.material?.secoes?.length) return null;
+    return j;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function handler(req, res) {
+  const inicio = Date.now();
   if (req.method !== "POST") {
     return res.status(405).json({ erro: "Metodo nao permitido." });
   }
@@ -314,6 +350,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ erro: "Anexe um PDF, cole o texto do material ou informe o titulo/tema da aula." });
   }
 
+  const semMaterialGeral = documentos.length === 0 && !textoMaterial;
   const prompt = montarPrompt({
     modo,
     tituloAula: texto(tituloAula, 200),
@@ -348,8 +385,8 @@ export default async function handler(req, res) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: MODEL,
-        max_tokens: modo === "campos" ? 1500 : 6000,
+        model: semMaterialGeral ? MODEL_FORTE : MODEL,
+        max_tokens: modo === "campos" ? 1500 : semMaterialGeral ? 4000 : 6000,
         messages: [{ role: "user", content: conteudo }],
       }),
     });
@@ -384,15 +421,27 @@ export default async function handler(req, res) {
       return res.status(200).json({ campos, avisos });
     }
 
-    const material = normalizarMaterial(bruto?.material, avisos, partes);
+    // Sem material de origem: uma segunda leitura confere definicoes, formulas e contas e corrige o que estiver errado.
+    let avisosFinais = avisos;
+    let brutoFinal = bruto;
+    let camposFinais = campos;
+    if (semMaterialGeral && modo === "completo") {
+      const rev = await revisarRigor(bruto, { disciplina: texto(disciplina, 100), tituloAula: texto(tituloAula, 200), restanteMs: 54000 - (Date.now() - inicio) });
+      if (rev) {
+        brutoFinal = { ...bruto, material: rev.material || bruto.material, campos: rev.campos || bruto.campos };
+        camposFinais = normalizarCampos(brutoFinal.campos);
+        avisosFinais = normalizarAvisos(rev.avisos);
+      }
+    }
+    const material = normalizarMaterial(brutoFinal?.material, avisosFinais, partes);
     if (material.secoes.length === 0) {
       return res.status(502).json({ erro: "A IA nao conseguiu montar o material de estudo. Tente de novo." });
     }
 
     return res.status(200).json({
-      campos,
-      avisos,
-      material: { ...material, geradoEm: new Date().toISOString(), modelo: MODEL },
+      campos: camposFinais,
+      avisos: avisosFinais,
+      material: { ...material, geradoEm: new Date().toISOString(), modelo: semMaterialGeral ? MODEL_FORTE : MODEL },
     });
   } catch (err) {
     console.error("Erro no gerador:", err);

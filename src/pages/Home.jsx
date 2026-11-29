@@ -60,6 +60,25 @@ const frasesPsicologia = [
   "Protagonismo: você não é apenas um aluno, é o desenvolvedor do seu próprio caminho."
 ];
 
+// Frase do cartao "Escola PEI": alterna entre duas mensagens, com troca suave a cada 6 segundos.
+const FRASES_PEI = [
+  'Estude no seu ritmo, com o professor sempre por perto.',
+  'Aprender é uma jornada: você conduz, o professor orienta.',
+];
+
+function FraseRotativa() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((v) => (v + 1) % FRASES_PEI.length), 6000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <p key={i} className="animate-fade-in text-sm text-stone-500 dark:text-slate-400 mt-1 min-h-[2.5rem]">
+      {FRASES_PEI[i]}
+    </p>
+  );
+}
+
 export default function Home() {
   // Mensagem motivacional da semana (gerada por IA no painel do professor).
   // Enquanto não houver uma gerada, mostra uma frase fixa como reserva.
@@ -243,7 +262,7 @@ export default function Home() {
       <Link to="/pei" className="mb-8 flex items-center justify-between gap-4 p-5 rounded-[2rem] bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-xl transition-all group">
         <div>
           <h3 className="text-xl font-black text-stone-800 dark:text-slate-100">Escola PEI</h3>
-          <p className="text-sm text-stone-500 dark:text-slate-400 mt-1">Matemática, O.E. Matemática e Robótica: materiais de apoio.</p>
+          <FraseRotativa />
         </div>
         <span className="shrink-0 w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-700 dark:text-amber-400"><School className="w-5 h-5" /></span>
       </Link>

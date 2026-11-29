@@ -40,7 +40,8 @@ export default function Pei() {
   const doAno = visiveis
     .filter((i) => (Number(i.ano) || 2026) === ano)
     .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
-  const disciplinas = [...new Set([...DISCIPLINAS_PEI, ...doAno.map((i) => i.disciplina)])].filter(Boolean);
+  // Disciplinas de cada ano vêm só dos materiais cadastrados nele (2027 em diante começa vazio).
+  const disciplinas = [...new Set(doAno.map((i) => i.disciplina))].filter(Boolean);
   const primeiraComItens = disciplinas.find((d) => doAno.some((i) => i.disciplina === d)) || disciplinas[0];
   const disc = disciplinas.includes(discEscolhida) ? discEscolhida : primeiraComItens;
   const lista = doAno.filter((i) => i.disciplina === disc);
@@ -86,7 +87,7 @@ export default function Pei() {
           </div>
 
           {lista.length === 0 ? (
-            <p className="text-sm text-stone-400 dark:text-slate-500 px-2">Nenhum material ainda.</p>
+            <p className="text-sm text-stone-400 dark:text-slate-500 px-2">{disciplinas.length === 0 ? `Ano letivo ${ano}: ainda sem disciplinas.` : 'Nenhum material ainda.'}</p>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {lista.map((f) => (

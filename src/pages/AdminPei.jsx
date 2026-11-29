@@ -7,13 +7,12 @@ import { db } from '../firebase';
 import { auth } from '../firebaseProfessor';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { DISCIPLINAS_PEI } from './Pei';
+import { lerAnoLetivo, anosDisponiveis } from '../utils/anoLetivo';
 import { PEI_INICIAL } from '../utils/peiInicial';
 import AdminCulminancias from '../components/AdminCulminancias';
 
 const gerarId = () => 'pei_' + Date.now().toString(36);
-const anoAtual = new Date().getFullYear();
-const VAZIO = { id: '', titulo: '', descricao: '', url: '', disciplina: DISCIPLINAS_PEI[0], ano: 2026, ativo: true };
+const novoVazio = () => ({ id: '', titulo: '', descricao: '', url: '', disciplina: '', ano: lerAnoLetivo() ?? 2026, ativo: true });
 
 export default function AdminPei() {
   const navigate = useNavigate();
@@ -22,7 +21,7 @@ export default function AdminPei() {
   const [toast, setToast] = useState(null);
   const [formAberto, setFormAberto] = useState(false);
   const [salvando, setSalvando] = useState(false);
-  const [form, setForm] = useState(VAZIO);
+  const [form, setForm] = useState(novoVazio);
 
   const inputClass = 'w-full p-2.5 sm:p-3 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-stone-800 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-amber-500/50 outline-none text-xs sm:text-sm';
 
@@ -55,8 +54,8 @@ export default function AdminPei() {
     setItens(lista);
   }
 
-  const abrirNovo = () => { setForm(VAZIO); setFormAberto(true); };
-  const editar = (i) => { setForm({ ...VAZIO, ...i }); setFormAberto(true); };
+  const abrirNovo = () => { setForm(novoVazio()); setFormAberto(true); };
+  const editar = (i) => { setForm({ ...novoVazio(), ...i }); setFormAberto(true); };
 
   const salvar = async (e) => {
     e.preventDefault();
@@ -130,12 +129,12 @@ export default function AdminPei() {
               <div>
                 <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Disciplina</label>
                 <input list="disciplinas-pei" value={form.disciplina} onChange={(e) => setForm({ ...form, disciplina: e.target.value })} className={inputClass} />
-                <datalist id="disciplinas-pei">{DISCIPLINAS_PEI.map((d) => <option key={d} value={d} />)}</datalist>
+                <datalist id="disciplinas-pei">{[...new Set((itens || []).filter((i) => (Number(i.ano) || 2026) === Number(form.ano)).map((i) => i.disciplina))].filter(Boolean).map((d) => <option key={d} value={d} />)}</datalist>
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano</label>
                 <select value={form.ano} onChange={(e) => setForm({ ...form, ano: Number(e.target.value) })} className={inputClass}>
-                  {[...new Set([2026, anoAtual, anoAtual + 1, Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
+                  {[...new Set([...anosDisponiveis(), Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
               </div>
             </div>

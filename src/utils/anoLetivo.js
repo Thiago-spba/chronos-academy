@@ -21,7 +21,7 @@ export function salvarAnoLetivo(ano) {
 
 // Anos disponiveis para escolher: de 2026 ate o ano seguinte ao do calendario (pelo menos 2027).
 export function anosDisponiveis() {
-  const fim = Math.max(ANO_INICIAL + 1, new Date().getFullYear() + 1);
+  const fim = Math.max(ANO_INICIAL + 2, new Date().getFullYear() + 2);
   const anos = [];
   for (let a = ANO_INICIAL; a <= fim; a++) anos.push(a);
   return anos;

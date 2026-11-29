@@ -2,17 +2,17 @@ import { useState, useEffect } from 'react';
 import { Waves, Plus, Edit3, Trash2, X, Save, Eye, EyeOff } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { lerAnoLetivo, anosDisponiveis } from '../utils/anoLetivo';
 import { CULMINANCIAS_INICIAL } from '../utils/peiInicial';
 
-const anoAtual = new Date().getFullYear();
-const VAZIO = { id: '', rotulo: '', titulo: '', descricao: '', url: '', imagem: '', ano: anoAtual, ativo: true };
+const novoVazio = () => ({ id: '', rotulo: '', titulo: '', descricao: '', url: '', imagem: '', ano: lerAnoLetivo() ?? 2026, ativo: true });
 
 // Gerenciar as culminancias que aparecem no fim da pagina /pei (documento chronos/culminancias).
 export default function AdminCulminancias({ avisar }) {
   const [lista, setLista] = useState(null);
   const [aberto, setAberto] = useState(false);
   const [salvando, setSalvando] = useState(false);
-  const [form, setForm] = useState(VAZIO);
+  const [form, setForm] = useState(novoVazio);
 
   const inputClass = 'w-full p-2.5 sm:p-3 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-stone-800 dark:text-slate-100 placeholder-stone-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-emerald-500/50 outline-none text-xs sm:text-sm';
 
@@ -66,7 +66,7 @@ export default function AdminCulminancias({ avisar }) {
             <p className="text-[11px] text-stone-500 dark:text-slate-400 font-semibold">Destaques no fim de /pei, com QR Code</p>
           </div>
         </div>
-        <button onClick={() => { setForm(VAZIO); setAberto(true); }} className="bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold flex items-center gap-1.5 hover:bg-emerald-700 text-xs sm:text-sm shrink-0">
+        <button onClick={() => { setForm(novoVazio()); setAberto(true); }} className="bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold flex items-center gap-1.5 hover:bg-emerald-700 text-xs sm:text-sm shrink-0">
           <Plus className="w-4 h-4" /> Nova culminância
         </button>
       </div>
@@ -85,7 +85,7 @@ export default function AdminCulminancias({ avisar }) {
           <div>
             <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Ano</label>
             <select value={form.ano} onChange={(e) => setForm({ ...form, ano: Number(e.target.value) })} className={inputClass}>
-              {[...new Set([2026, anoAtual, anoAtual + 1, Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
+              {[...new Set([...anosDisponiveis(), Number(form.ano)])].sort().map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </div>
           <button type="submit" disabled={salvando} className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 flex items-center justify-center gap-2 text-xs sm:text-sm disabled:opacity-60">
@@ -108,7 +108,7 @@ export default function AdminCulminancias({ avisar }) {
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <button onClick={() => alternar(item)} title={item.ativo === false ? 'Mostrar' : 'Ocultar'} className="p-2 text-stone-400 hover:text-emerald-600 rounded-lg">{item.ativo === false ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
-              <button onClick={() => { setForm({ ...VAZIO, ...item }); setAberto(true); }} className="p-2 text-stone-400 hover:text-emerald-600 rounded-lg"><Edit3 className="w-4 h-4" /></button>
+              <button onClick={() => { setForm({ ...novoVazio(), ...item }); setAberto(true); }} className="p-2 text-stone-400 hover:text-emerald-600 rounded-lg"><Edit3 className="w-4 h-4" /></button>
               <button onClick={() => excluir(item)} className="p-2 text-stone-400 hover:text-red-500 rounded-lg"><Trash2 className="w-4 h-4" /></button>
             </div>
           </div>

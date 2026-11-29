@@ -431,6 +431,9 @@ export default async function handler(req, res) {
         brutoFinal = { ...bruto, material: rev.material || bruto.material, campos: rev.campos || bruto.campos };
         camposFinais = normalizarCampos(brutoFinal.campos);
         avisosFinais = normalizarAvisos(rev.avisos);
+      } else {
+        // a revisao nao rodou (tempo ou erro): isto e uma duvida real, entao avisa
+        avisosFinais = [...avisos, "A revisão automática de rigor não rodou desta vez. Gere de novo ou confira os números e as definições."].slice(0, 10);
       }
     }
     const material = normalizarMaterial(brutoFinal?.material, avisosFinais, partes);

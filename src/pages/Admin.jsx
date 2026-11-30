@@ -141,6 +141,24 @@ export default function Admin() {
   // ─── FILTROS, BUSCA E VISUALIZAÇÃO ───
   const [busca, setBusca] = useState("");
   const [filtroTurma, setFiltroTurma] = useState("todas");
+  // Ano letivo que o painel mostra: cada ano comeca em branco, so aparecem as turmas criadas nele
+  const [anoAdmin, setAnoAdmin] = useState(lerAnoAdmin());
+  const anoDe = (info) => Number(info?.anoLetivo) || 2026;
+  const padraoModulo = (info) => {
+    const mods = info?.modulos || [];
+    const total = mods.reduce((a, m) => a + (m.aulas?.length || 0), 0);
+    return total === 0 && mods.length ? ordenarModulos(mods)[0].id : moduloPadraoId(mods);
+  };
+  // Turma de ano futuro so oferece os bimestres do proprio ano
+  const opcoesDaTurma = (info) => opcoesModulos(info?.modulos, new Date().getFullYear())
+    .filter(o => !info?.anoLetivo || Number(info.anoLetivo) <= 2026 || o.ano === Number(info.anoLetivo));
+  const trocarAnoAdmin = (a) => {
+    salvarAnoAdmin(a);
+    setAnoAdmin(Number(a));
+    setFiltroTurma("todas");
+    setFiltroBimestre("todos");
+    setNovaTurma((n) => ({ ...n, anoLetivo: Number(a) }));
+  };
   const [filtroBimestre, setFiltroBimestre] = useState("todos");
   const [modoVisualizacao, setModoVisualizacao] = useState("grade");
   const [paginaAtual, setPaginaAtual] = useState(1);
@@ -425,10 +443,16 @@ export default function Admin() {
   };
 
   const abrirNovoForm = () => {
-    const primeiraTurmaId = filtroTurma !== "todas" ? filtroTurma : Object.keys(bancoDados)[0];
+    const idsDoAno = Object.keys(bancoDados).filter(id => id !== "2l" && id !== "1j" && anoDe(bancoDados[id]) === anoAdmin);
+    if (idsDoAno.length === 0) {
+      setToast({ mensagem: `Ano ${anoAdmin}: crie primeiro uma turma em "Turmas".`, erro: true });
+      return;
+    }
+    const primeiraTurmaId = filtroTurma !== "todas" && idsDoAno.includes(filtroTurma) ? filtroTurma : idsDoAno[0];
     const modulosTurma = bancoDados[primeiraTurmaId]?.modulos || [];
 
     let moduloPadraoId = modulosTurma[modulosTurma.length - 1]?.id || "";
+    if (!modulosTurma.some(m => (m.aulas || []).length > 0) && modulosTurma.length) moduloPadraoId = ordenarModulos(modulosTurma)[0].id;
     let ultimoId = "";
     modulosTurma.forEach(mod => {
       mod.aulas?.forEach(aula => {
@@ -1017,7 +1041,7 @@ export default function Admin() {
   const todasAsAulas = useMemo(() => {
     if (!bancoDados) return [];
     let lista = [];
-    const turmasExibir = Object.keys(bancoDados).filter(id => id !== "2l" && id !== "1j");
+    const turmasExibir = Object.keys(bancoDados).filter(id => id !== "2l" && id !== "1j" && anoDe(bancoDados[id]) === anoAdmin);
 
     turmasExibir.forEach(turmaId => {
       const turmaInfo = bancoDados[turmaId];
@@ -1035,18 +1059,18 @@ export default function Admin() {
       });
     });
     return lista;
-  }, [bancoDados]);
+  }, [bancoDados, anoAdmin]);
 
   // ─── FILTRO DE TURMAS NO TOPO (AGRUPADAS E SEM ZEROS DUPLICADOS) ───
   const listaTurmasFormatada = useMemo(() => {
     if (!bancoDados) return [];
-    const turmasFiltradas = Object.entries(bancoDados).filter(([id]) => id !== "2l" && id !== "1j");
+    const turmasFiltradas = Object.entries(bancoDados).filter(([id, info]) => id !== "2l" && id !== "1j" && anoDe(info) === anoAdmin);
 
     return turmasFiltradas.map(([id, info]) => {
       const totalAulas = info.modulos?.reduce((acc, m) => acc + (m.aulas?.length || 0), 0) || 0;
       return { id, nome: info.nome, disciplina: info.disciplina, totalAulas };
     });
-  }, [bancoDados]);
+  }, [bancoDados, anoAdmin]);
 
   // ─── FILTRAGEM (TURMA, BIMESTRE, BUSCA) ───
   const aulasFiltradas = useMemo(() => {
@@ -1207,9 +1231,12 @@ export default function Admin() {
               </div>
 
               <div>
-                <h4 className="text-xs font-bold text-stone-600 dark:text-slate-300 mb-3 uppercase tracking-wider">Turmas Ativas no Sistema</h4>
+                <h4 className="text-xs font-bold text-stone-600 dark:text-slate-300 mb-3 uppercase tracking-wider">Turmas de {anoAdmin}</h4>
+                {Object.entries(bancoDados).filter(([, info]) => anoDe(info) === anoAdmin).length === 0 && (
+                  <p className="text-xs font-semibold text-stone-400 dark:text-slate-500 mb-3">Ano {anoAdmin}: ainda sem turmas. Crie a primeira acima.</p>
+                )}
                 <div className="space-y-2.5">
-                  {Object.entries(bancoDados).map(([id, info]) => {
+                  {Object.entries(bancoDados).filter(([, info]) => anoDe(info) === anoAdmin).map(([id, info]) => {
                     const total = info.modulos?.reduce((acc, m) => acc + (m.aulas?.length || 0), 0) || 0;
                     return (
                       <div key={id} className="flex items-center justify-between p-3.5 bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 rounded-xl gap-2">
@@ -1345,6 +1372,10 @@ export default function Admin() {
                   <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 shrink-0"/> 
                   <span>Gerenciador de Aulas</span>
                 </h2>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-stone-500 dark:text-slate-400">Ano letivo</span>
+                  <SelecionarAno value={anoAdmin} onChange={trocarAnoAdmin} className={inputBaseClass + " !w-auto !py-1.5 !text-xs"} />
+                </div>
                 <p className="text-xs font-semibold text-stone-400 dark:text-slate-500 mt-1">
                   Exibindo {aulasPaginadas.length} de {aulasFiltradas.length} aula(s) filtrada(s)
                 </p>
@@ -1658,7 +1689,7 @@ export default function Admin() {
                       value={form.turmaId} 
                       onChange={e => {
                         const newTurmaId = e.target.value;
-                        const newModuloId = moduloPadraoId(bancoDados[newTurmaId]?.modulos);
+                        const newModuloId = padraoModulo(bancoDados[newTurmaId]);
                         setForm({...form, turmaId: newTurmaId, moduloId: newModuloId});
                       }} 
                       className={`${inputBaseClass} disabled:opacity-60 disabled:cursor-not-allowed`}
@@ -1670,9 +1701,9 @@ export default function Admin() {
                   <div>
                     <label className="block text-xs font-bold text-stone-600 dark:text-slate-300 mb-1">Bimestre / Módulo</label>
                     <select disabled={salvando} value={form.moduloId} onChange={e => setForm({...form, moduloId: e.target.value})} className={`${inputBaseClass} disabled:opacity-60 disabled:cursor-not-allowed`}>
-                      {[...new Set(opcoesModulos(bancoDados[form.turmaId]?.modulos, new Date().getFullYear()).map(o => o.ano))].map(anoOp => (
+                      {[...new Set(opcoesDaTurma(bancoDados[form.turmaId]).map(o => o.ano))].map(anoOp => (
                         <optgroup key={anoOp} label={String(anoOp)}>
-                          {opcoesModulos(bancoDados[form.turmaId]?.modulos, new Date().getFullYear()).filter(o => o.ano === anoOp).map(o => (
+                          {opcoesDaTurma(bancoDados[form.turmaId]).filter(o => o.ano === anoOp).map(o => (
                             <option key={o.valor} value={o.valor}>{o.rotulo}{o.andamento ? ' (em andamento)' : ''}{o.novo ? ' (novo)' : ''}</option>
                           ))}
                         </optgroup>

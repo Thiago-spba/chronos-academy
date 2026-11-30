@@ -372,7 +372,16 @@ export default function Admin() {
       idFinal = novaTurma.idCurto.trim();
     }
 
-    const cleanId = idFinal.trim().toLowerCase().replace(/\s+/g, '-');
+    const slug = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const idManual = !!novaTurma.idCurto.trim();
+    if (!idFinal && nomeFinal) idFinal = `${slug(nomeFinal)}-${slug(novaTurma.disciplina === "Outra" ? novaTurma.disciplinaOutra : novaTurma.disciplina)}`;
+    let cleanId = idFinal.trim().toLowerCase().replace(/\s+/g, '-');
+    // ID automatico: se ja existir (ex.: mesma turma em outro ano), junta o ano e, se preciso, um numero
+    if (!idManual && cleanId && nextDb[cleanId]) {
+      const base = `${cleanId}-${ano}`;
+      cleanId = base;
+      for (let n = 2; nextDb[cleanId]; n++) cleanId = `${base}-${n}`;
+    }
     
     if(!cleanId || !nomeFinal) {
       setToast({ mensagem: "Por favor, preencha todos os campos da turma!", erro: true });
@@ -1233,8 +1242,8 @@ export default function Admin() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">ID da Rota (URL)</label>
-                      <input required placeholder="Ex: 3ab  ou  2c-dev" value={novaTurma.idCurto} onChange={e => setNovaTurma({...novaTurma, idCurto: e.target.value})} className={inputBaseClass} />
+                      <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">ID da Rota (opcional)</label>
+                      <input placeholder="Deixe vazio: o sistema cria sozinho" value={novaTurma.idCurto} onChange={e => setNovaTurma({...novaTurma, idCurto: e.target.value})} className={inputBaseClass} />
                     </div>
                   </div>
 

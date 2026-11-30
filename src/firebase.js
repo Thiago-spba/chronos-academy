@@ -3,7 +3,8 @@ import { getFirestore, initializeFirestore, persistentLocalCache, persistentMult
 
 const firebaseConfig = {
   apiKey: "AIzaSyBg2AEb82yO5Sk2TPuITfdPRscoDr-P2P8",
-  authDomain: "controle-de-aulas-c2973.firebaseapp.com",
+  // No dominio de producao o login passa pelo proprio site (evita o loop do celular)
+  authDomain: (typeof window !== "undefined" && window.location.hostname === "chronos-umber-sigma.vercel.app") ? "chronos-umber-sigma.vercel.app" : "controle-de-aulas-c2973.firebaseapp.com",
   projectId: "controle-de-aulas-c2973",
   storageBucket: "controle-de-aulas-c2973.firebasestorage.app",
   messagingSenderId: "662572820697",

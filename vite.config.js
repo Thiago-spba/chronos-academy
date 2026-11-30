@@ -13,7 +13,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: 'index.html', // ← PWA redireciona para index em qualquer rota
         // As aulas animadas são páginas próprias (public/aulas-animadas): não trocar pelo app.
-        navigateFallbackDenylist: [/^\/aulas-animadas\//],
+        navigateFallbackDenylist: [/^\/aulas-animadas\//, /^\/__\//, /^\/api\//],
         // Guarda tambem as fontes e imagens do proprio site (as aulas animadas usam a fonte Lexend):
         // assim elas abrem iguais mesmo sem internet.
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],

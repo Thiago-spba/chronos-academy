@@ -152,6 +152,21 @@ export default function Admin() {
   // Turma de ano futuro so oferece os bimestres do proprio ano
   const opcoesDaTurma = (info) => opcoesModulos(info?.modulos, new Date().getFullYear())
     .filter(o => !info?.anoLetivo || Number(info.anoLetivo) <= 2026 || o.ano === Number(info.anoLetivo));
+  // ─── EDITAR TURMA (nome, disciplina, formação e, se ainda sem aulas, o ano) ───
+  const [editTurma, setEditTurma] = useState(null);
+  const salvarEdicaoTurma = async () => {
+    const e = editTurma;
+    if (!e || !e.nome.trim() || !e.disciplina.trim()) { setToast({ mensagem: "Preencha o nome e a disciplina.", erro: true }); return; }
+    const nextDb = { ...bancoDados, [e.id]: { ...bancoDados[e.id], nome: e.nome.trim(), disciplina: e.disciplina.trim(), grupo: e.formacao === "ftp" ? "ftp" : "fgb", anoLetivo: Number(e.anoLetivo) } };
+    try {
+      await setDoc(doc(db, "chronos", "dados_escola"), nextDb);
+      setBancoDados(nextDb);
+      setEditTurma(null);
+      setToast({ mensagem: Number(e.anoLetivo) !== anoAdmin ? `Turma salva. Ela agora está em ${e.anoLetivo}.` : "Turma atualizada!" });
+    } catch (err) {
+      setToast({ mensagem: "Erro ao salvar a turma.", erro: true });
+    }
+  };
   const trocarAnoAdmin = (a) => {
     salvarAnoAdmin(a);
     setAnoAdmin(Number(a));
@@ -1238,6 +1253,28 @@ export default function Admin() {
                 <div className="space-y-2.5">
                   {Object.entries(bancoDados).filter(([, info]) => anoDe(info) === anoAdmin).map(([id, info]) => {
                     const total = info.modulos?.reduce((acc, m) => acc + (m.aulas?.length || 0), 0) || 0;
+                    if (editTurma?.id === id) {
+                      return (
+                        <div key={id} className="p-3.5 bg-amber-50/60 dark:bg-slate-950 border border-amber-300 dark:border-amber-700 rounded-xl space-y-2.5">
+                          <div className="text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Editando ({id})</div>
+                          <input value={editTurma.nome} onChange={ev => setEditTurma({...editTurma, nome: ev.target.value})} placeholder="Nome da turma" className={inputBaseClass} />
+                          <input value={editTurma.disciplina} onChange={ev => setEditTurma({...editTurma, disciplina: ev.target.value})} placeholder="Disciplina" className={inputBaseClass} />
+                          <select value={editTurma.formacao} onChange={ev => setEditTurma({...editTurma, formacao: ev.target.value})} className={inputBaseClass}>
+                            <option value="fgb">Formação Geral Básica</option>
+                            <option value="ftp">Formação Técnica e Profissional</option>
+                          </select>
+                          {total === 0 ? (
+                            <SelecionarAno value={editTurma.anoLetivo} onChange={(a) => setEditTurma({...editTurma, anoLetivo: a})} className={inputBaseClass} />
+                          ) : (
+                            <p className="text-[11px] font-semibold text-stone-500 dark:text-slate-400">O ano ({editTurma.anoLetivo}) não muda em turma que já tem aulas.</p>
+                          )}
+                          <div className="flex gap-2">
+                            <button type="button" onClick={salvarEdicaoTurma} className="flex-1 bg-amber-600 text-white py-2.5 rounded-xl font-bold text-xs hover:bg-amber-700">Salvar</button>
+                            <button type="button" onClick={() => setEditTurma(null)} className="flex-1 bg-stone-200 dark:bg-slate-800 py-2.5 rounded-xl font-bold text-xs">Cancelar</button>
+                          </div>
+                        </div>
+                      );
+                    }
                     return (
                       <div key={id} className="flex items-center justify-between p-3.5 bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 rounded-xl gap-2">
                         <div className="min-w-0">
@@ -1248,6 +1285,13 @@ export default function Admin() {
                             {info.disciplina} • <span className="text-stone-400 dark:text-slate-500">{total} aula(s)</span>
                           </div>
                         </div>
+                        <button
+                          onClick={() => setEditTurma({ id, nome: info.nome || "", disciplina: info.disciplina || "", formacao: info.grupo === "ftp" ? "ftp" : "fgb", anoLetivo: anoDe(info) })}
+                          className="p-2 text-stone-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors shrink-0"
+                          title="Editar Turma"
+                        >
+                          <Edit3 className="w-4 h-4"/>
+                        </button>
                         <button 
                           onClick={async () => { if (await confirmar({ titulo: "Excluir turma?", mensagem: `CUIDADO: excluir a turma "${info.nome}" apaga TODAS as aulas vinculadas a ela.`, textoConfirmar: "Excluir turma", perigo: true })) handleExcluirTurma(id); }}
                           className="p-2 text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors shrink-0" 

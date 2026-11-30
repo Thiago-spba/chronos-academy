@@ -1119,15 +1119,21 @@ export default function Admin() {
   const bimestresDisponiveis = useMemo(() => {
     if (!bancoDados) return [];
     const setBim = new Map();
-    Object.values(bancoDados).forEach(turma => {
+    Object.entries(bancoDados).forEach(([idTurma, turma]) => {
+      if (anoDe(turma) !== anoAdmin) return;
+      if (filtroTurma !== "todas" && idTurma !== filtroTurma) return;
       turma.modulos?.forEach(m => {
+        if (lerModulo(m).ano !== anoAdmin) return;
         if (!setBim.has(m.id)) {
           setBim.set(m.id, m.titulo);
         }
       });
     });
     return Array.from(setBim.entries()).map(([id, titulo]) => ({ id, titulo })).sort((x, y) => chaveModulo(x) - chaveModulo(y));
-  }, [bancoDados]);
+  }, [bancoDados, anoAdmin, filtroTurma]);
+  useEffect(() => {
+    if (filtroBimestre !== "todos" && !bimestresDisponiveis.some(b => b.id === filtroBimestre)) setFiltroBimestre("todos");
+  }, [bimestresDisponiveis, filtroBimestre]);
 
   if (!autenticado || !bancoDados) return <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-slate-950 font-bold text-stone-700 dark:text-slate-300">Verificando credenciais...</div>;
 

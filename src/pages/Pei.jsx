@@ -4,6 +4,7 @@ import { db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import { useAnoLetivo, anoPadrao } from '../utils/anoLetivo';
+import { urlDoMaterial } from '../utils/materiaisLocais';
 import SeletorAnoLetivo from '../components/SeletorAnoLetivo';
 import { PEI_INICIAL, CULMINANCIAS_INICIAL } from '../utils/peiInicial';
 import CardCulminancia from '../components/CardCulminancia';
@@ -93,7 +94,7 @@ export default function Pei() {
               {lista.map((f) => (
                 <Link
                   key={f.id}
-                  to={`/pei/ver?u=${encodeURIComponent(f.url)}&t=${encodeURIComponent(f.titulo)}`}
+                  to={`/pei/ver?u=${encodeURIComponent(urlDoMaterial(f.url))}&t=${encodeURIComponent(f.titulo)}`}
                   className="group relative bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 hover:shadow-xl hover:border-amber-400 dark:hover:border-amber-500/50 transition-all p-4 flex flex-col"
                 >
                   <ArrowUpRight className="absolute top-3 right-3 w-4 h-4 text-stone-300 dark:text-slate-600 group-hover:text-amber-500 transition-colors" />

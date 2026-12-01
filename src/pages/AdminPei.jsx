@@ -125,7 +125,7 @@ export default function AdminPei() {
             </div>
             <input required value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} placeholder="Título (ex: Casa Inteligente)" className={inputClass} />
             <input value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} placeholder="Descrição curta (opcional)" className={inputClass} />
-            <input required type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Link https://..." className={inputClass} />
+            <input required type="text" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="Link https://... ou /materiais/nome/" className={inputClass} />
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-bold text-stone-500 dark:text-slate-400 mb-1 uppercase">Disciplina</label>

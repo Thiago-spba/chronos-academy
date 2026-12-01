@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { urlDoMaterial } from '../utils/materiaisLocais';
 import { Waves, ArrowUpRight } from 'lucide-react';
 
 // Destaque discreto de uma culminancia: link para o projeto + botao que mostra o card (imagem) ou um QR Code gerado do link.
@@ -9,7 +10,7 @@ export default function CardCulminancia({ c }) {
   useEffect(() => {
     if (!aberto || c.imagem || qr) return;
     import('qrcode')
-      .then((m) => m.toDataURL(c.url, { width: 360, margin: 2 }))
+      .then((m) => m.toDataURL(new URL(urlDoMaterial(c.url), window.location.origin).href, { width: 360, margin: 2 }))
       .then(setQr)
       .catch(() => setQr(''));
   }, [aberto, c.imagem, c.url, qr]);
@@ -17,7 +18,7 @@ export default function CardCulminancia({ c }) {
   return (
     <div className="mt-6">
       <a
-        href={c.url}
+        href={urlDoMaterial(c.url)}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-sky-50 dark:from-emerald-950/30 dark:to-sky-950/30 border border-emerald-200/70 dark:border-emerald-900/50 hover:shadow-lg transition-all group"

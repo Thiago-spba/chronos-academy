@@ -6,7 +6,7 @@ export default function PeiVer() {
   const [params] = useSearchParams();
   const url = params.get('u') || '';
   const titulo = params.get('t') || 'Material';
-  const valido = /^https:\/\//i.test(url);
+  const valido = /^https:\/\//i.test(url) || /^\/materiais\//.test(url);
 
   return (
     <div className="animate-fade-in">

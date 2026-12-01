@@ -1,0 +1,24 @@
+# Materiais que precisam abrir na escola
+
+**Problema (dez/2026):** na rede da escola (Seduc) os materiais hospedados em `github.io` e `netlify.app`
+deram erro/404, mesmo abrindo normal em casa. O Chronos (`vercel.app`) abriu.
+
+**Regra para todo material novo, neste ano e nos próximos:** ele mora dentro do Chronos.
+
+1. Pasta: `public/materiais/<nome-do-material>/` com `index.html` e tudo o que ele usar.
+2. Sem dependência externa que possa ser bloqueada: nada de CDN para scripts/bibliotecas. Use arquivos locais.
+   Tolerados: fonte do Google (cai na fonte padrão) e vídeo do YouTube (se bloquear, só o vídeo não toca).
+3. No painel da PEI, cadastre o link como `/materiais/<nome-do-material>/`.
+4. Se o material já estava cadastrado com link externo, acrescente uma linha em `src/utils/materiaisLocais.js`
+   (endereço antigo -> `/materiais/...`) e ele passa a abrir a cópia local sem editar o banco.
+5. O service worker (PWA) não pode interceptar `/materiais/` (já está em `navigateFallbackDenylist`
+   no `vite.config.js`) e essas pastas não entram no pré-cache (`globIgnores`).
+6. Teste: abrir `/materiais/<nome>/` direto e pelo Chronos (`/pei/ver?u=/materiais/<nome>/`).
+
+## Já copiados
+- Escola Esponja (culminância 2026): `/materiais/escola-esponja/`
+- Aula 7º ano, Missão 14: `/materiais/missao-14-7ano/`
+
+## Ainda externos (podem falhar na escola)
+mat-thiago, mat-thiago-7ano, construtor-moacyr, direta-inversa-8ano, radar-moacir, moda-e-media,
+acheox-mat (Netlify) e revisa-ai, matematica-3ano, laboratorio-grandezas-8ano, casa-inteligente-1ano (GitHub Pages).

@@ -15,6 +15,10 @@
 const LOCAIS = {
   'https://thiago-spba.github.io/escola-esponja': '/materiais/escola-esponja/',
   'https://thiago-spba.github.io/aula-7ano-missao-14': '/materiais/missao-14-7ano/',
+  'https://thiago-spba.github.io/matematica-3ano': '/materiais/matematica-3ano/',
+  'https://thiago-spba.github.io/laboratorio-grandezas-8ano': '/materiais/laboratorio-grandezas-8ano/',
+  'https://thiago-spba.github.io/casa-inteligente-1ano': '/materiais/casa-inteligente-1ano/',
+  'https://thiago-spba.github.io/revisa-ai': '/materiais/revisa-ai/',
 };
 
 const limpar = (u) => String(u || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();

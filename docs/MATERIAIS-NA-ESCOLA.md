@@ -18,7 +18,11 @@ deram erro/404, mesmo abrindo normal em casa. O Chronos (`vercel.app`) abriu.
 ## Já copiados
 - Escola Esponja (culminância 2026): `/materiais/escola-esponja/`
 - Aula 7º ano, Missão 14: `/materiais/missao-14-7ano/`
+- Matemática do 3º ano: `/materiais/matematica-3ano/`
+- Laboratório das Grandezas (8º ano): `/materiais/laboratorio-grandezas-8ano/`
+- Casa Inteligente (1º ano): `/materiais/casa-inteligente-1ano/`
+- Revisa Aí (aulas remotas, abas #1a #1b #7b #8a): `/materiais/revisa-ai/`
 
 ## Ainda externos (podem falhar na escola)
 mat-thiago, mat-thiago-7ano, construtor-moacyr, direta-inversa-8ano, radar-moacir, moda-e-media,
-acheox-mat (Netlify) e revisa-ai, matematica-3ano, laboratorio-grandezas-8ano, casa-inteligente-1ano (GitHub Pages).
+acheox-mat (todos no Netlify; o arquivo-fonte não está no GitHub).

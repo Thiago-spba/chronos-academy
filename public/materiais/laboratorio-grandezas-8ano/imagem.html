@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório das Grandezas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap">
+<style>
+html,body{margin:0;width:100%;height:100%;background:#0F2A43;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+*{box-sizing:border-box;margin:0;padding:0}
+#stage{overflow:hidden;font-family:"Inter","Inter Display",sans-serif;color:#fff;
+ background-color:#0F2A43;
+ background-image:linear-gradient(rgba(255,255,255,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.05) 2px,transparent 2px);
+ background-size:60px 60px;position:relative}
+.top{position:absolute;left:80px;top:48px;right:80px;display:flex;align-items:flex-end;justify-content:space-between}
+.tag{background:#FFD23F;color:#14213D;font-weight:800;font-size:34px;padding:10px 28px;border-radius:14px;display:inline-block}
+h1{font-size:84px;font-weight:900;letter-spacing:-2px;line-height:1.02;margin-top:18px}
+.prof{text-align:right;font-size:34px;line-height:1.35;font-weight:600;color:#CFE3F5}
+.prof b{display:block;font-size:44px;color:#fff;font-weight:800}
+.cards{position:absolute;left:80px;right:80px;top:285px;display:grid;grid-template-columns:1.05fr .9fr 1.15fr;gap:36px}
+.card{border-radius:28px;padding:34px 38px;color:#14213D;height:650px;border:4px solid #14213D;box-shadow:10px 10px 0 rgba(0,0,0,.35)}
+.c1{background:#FFD23F}.c2{background:#4FD1C5}.c3{background:#FF8A7A}
+.card h2{font-size:50px;font-weight:900;line-height:1.05;margin-bottom:22px}
+.card li{font-size:36px;line-height:1.28;font-weight:600;margin:0 0 16px 46px}
+.card li::marker{font-weight:900}
+.card p{font-size:36px;line-height:1.3;font-weight:600}
+.badge{margin-top:24px;background:#14213D;color:#fff;border-radius:16px;padding:16px 22px;font-size:34px;font-weight:800;line-height:1.2}
+.ch{margin-bottom:18px;font-size:34px;line-height:1.2;font-weight:600}
+.ch b{display:block;font-size:42px;font-weight:900}
+.themes{margin-top:8px;font-size:32px;font-weight:700;line-height:1.3;border-top:4px solid #14213D;padding-top:14px}
+.foot{position:absolute;left:80px;right:80px;bottom:42px;background:#fff;color:#14213D;border-radius:22px;padding:20px 36px;display:flex;justify-content:space-between;align-items:center;font-size:38px;font-weight:800}
+.foot span:last-child{color:#0B6B73}
+.c2 p,.c3 p{font-size:50px;line-height:1.25;font-weight:800;margin-top:10px}.c2 .badge,.c3 .badge{font-size:42px;margin-top:34px;padding:22px 26px}.c1 li{font-size:42px}.c2 h2,.c3 h2{font-size:64px}
+</style></head><body><div id="stage">
+<div class="top">
+  <div><span class="tag">8º ano do Ensino Fundamental</span><h1>Laboratório das Grandezas</h1></div>
+  <div class="prof"><b>Prof. Thiago Fernando</b>Matemática<br>E.E. Moacyr Amaral</div>
+</div>
+<div class="cards">
+  <div class="card c1">
+    <h2>Como fazer a aula</h2>
+    <ol>
+      <li>Abra o site da aula pelo link.</li>
+      <li>Leia o aviso e toque em Próximo.</li>
+      <li>Faça os experimentos e os casos de treino.</li>
+    </ol>
+  </div>
+  <div class="card c2">
+    <h2>Tarefa</h2>
+    <p>Fazer, enviar e acertar.</p>
+    <div class="badge">Clique em Finalizar para enviar</div>
+  </div>
+  <div class="card c3">
+    <h2>Matific</h2>
+    <p>O Matific equivale à nota do bimestre.</p>
+    <div class="badge">Faça as atividades com atenção</div>
+  </div>
+</div>
+<div class="foot"><span>Abra a aula neste endereço</span><span>chronos-umber-sigma.vercel.app/materiais/laboratorio-grandezas-8ano</span></div>
+</div>
+<script>
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);var st=document.getElementById("stage");st.style.transform="scale("+s+")";st.style.left=((innerWidth-1920*s)/2)+"px";st.style.top=((innerHeight-1080*s)/2)+"px";}
+addEventListener("resize",fit);fit();
+</script>
+</body></html>

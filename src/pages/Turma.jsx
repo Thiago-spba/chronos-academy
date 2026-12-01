@@ -150,6 +150,12 @@ export default function Turma() {
   const aulaAlvoId = searchParams.get('aula');
   const aulaAlvoAplicada = useRef(false);
   const [bancoDados, setBancoDados] = useState(null);
+  // A corujinha fica pelo menos 3 s na tela, de proposito (mude aqui o tempo, em milissegundos).
+  const [corujaMinima, setCorujaMinima] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setCorujaMinima(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
   const [anoEscolhido] = useAnoLetivo();
   
   const [aulaAtiva, setAulaAtiva] = useState(null);
@@ -253,7 +259,7 @@ export default function Turma() {
     return aula.numero || index + 1; 
   };
 
-  if (!bancoDados) return <CarregandoCoruja texto="Carregando conteúdos" />;
+  if (!bancoDados || !corujaMinima) return <CarregandoCoruja texto="Carregando conteúdos" />;
   if (!turma) return <div className="text-center py-20 text-stone-400 font-bold">Turma não encontrada.</div>;
 
   const temVideo = aulaAtiva ? (aulaAtiva.video || (aulaAtiva.videos && aulaAtiva.videos.length > 0)) : false;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import CarregandoCoruja from '../components/CarregandoCoruja';
 import { useParams, useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -30,7 +31,7 @@ export default function AulaAnimada() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-black">
-      {estado.carregando && <p className="text-center text-stone-300 font-bold pt-24">Carregando a aula...</p>}
+      {estado.carregando && <CarregandoCoruja texto="Carregando a aula" />}
       {!estado.carregando && !estado.dados && (
         <div className="text-center text-stone-200 pt-24 px-6">
           <p className="font-bold text-lg mb-2">{estado.erro ? 'Não foi possível abrir esta aula.' : 'Aula não encontrada.'}</p>

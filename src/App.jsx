@@ -18,6 +18,7 @@ const AdminNomes = lazy(() => import('./pages/AdminNomes'));
 const AulaAnimada = lazy(() => import('./pages/AulaAnimada'));
 import AvisoConexao from './components/AvisoConexao';
 import ArmazenamentoLocal from './components/ArmazenamentoLocal';
+import CarregandoCoruja from './components/CarregandoCoruja';
 import { TemaContext } from './components/BotaoTema';
 
 /* =========================================================================
@@ -142,7 +143,7 @@ export default function App() {
       )}
 
       <main className={`flex-1 w-full ${!isAdminRoute ? 'max-w-5xl mx-auto p-4 sm:p-6' : ''}`}>
-        <Suspense fallback={<div className="text-center py-24 text-stone-400 dark:text-slate-500 font-bold">Carregando...</div>}>
+        <Suspense fallback={<CarregandoCoruja />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/turma/:id" element={<Turma />} />

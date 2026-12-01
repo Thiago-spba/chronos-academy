@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useRef } from 'react';
+import CarregandoCoruja from '../components/CarregandoCoruja';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { Play, Calendar, Download, FileText, FileCheck2, Target, Rocket, AlignLeft, ChevronDown, ChevronUp, FolderOpen, X, ListPlus, ListMinus, Search, History, BookOpen, Presentation } from 'lucide-react';
 import YouTube from 'react-youtube';
@@ -252,7 +253,7 @@ export default function Turma() {
     return aula.numero || index + 1; 
   };
 
-  if (!bancoDados) return <div className="text-center py-20 text-stone-400 font-bold">Carregando conteúdos da nuvem...</div>;
+  if (!bancoDados) return <CarregandoCoruja texto="Carregando conteúdos" />;
   if (!turma) return <div className="text-center py-20 text-stone-400 font-bold">Turma não encontrada.</div>;
 
   const temVideo = aulaAtiva ? (aulaAtiva.video || (aulaAtiva.videos && aulaAtiva.videos.length > 0)) : false;

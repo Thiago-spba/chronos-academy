@@ -61,7 +61,7 @@ export default function ArmazenamentoLocal() {
   const alto = usado > AVISO_MB * 1024 * 1024;
 
   return (
-    <div ref={caixaRef} className="mt-4 flex flex-col items-center gap-1.5 px-4 text-[11px] font-semibold text-stone-400 dark:text-slate-500">
+    <div ref={caixaRef} className="mt-4 pb-8 flex flex-col items-center gap-1.5 px-4 text-[11px] font-semibold text-stone-400 dark:text-slate-500">
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
         <HardDrive className="w-3.5 h-3.5" aria-hidden="true" />
         <span className={alto ? 'text-amber-600 dark:text-amber-500' : ''}>

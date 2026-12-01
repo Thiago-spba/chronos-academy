@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HardDrive } from 'lucide-react';
 import { terminate, clearIndexedDbPersistence } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -21,6 +21,12 @@ export default function ArmazenamentoLocal() {
   const [confirmando, setConfirmando] = useState(false);
   const [limpando, setLimpando] = useState(false);
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+
+  const caixaRef = useRef(null);
+  // Ao pedir para limpar, a tela rola sozinha para mostrar o aviso e os botoes inteiros.
+  useEffect(() => {
+    if (confirmando) setTimeout(() => caixaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 80);
+  }, [confirmando]);
 
   const medir = async () => {
     try {
@@ -55,7 +61,7 @@ export default function ArmazenamentoLocal() {
   const alto = usado > AVISO_MB * 1024 * 1024;
 
   return (
-    <div className="mt-4 flex flex-col items-center gap-1.5 px-4 text-[11px] font-semibold text-stone-400 dark:text-slate-500">
+    <div ref={caixaRef} className="mt-4 flex flex-col items-center gap-1.5 px-4 text-[11px] font-semibold text-stone-400 dark:text-slate-500">
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
         <HardDrive className="w-3.5 h-3.5" aria-hidden="true" />
         <span className={alto ? 'text-amber-600 dark:text-amber-500' : ''}>

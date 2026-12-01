@@ -1,0 +1,442 @@
+<!doctype html><html><head><meta charset=utf8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Regra de Três Composta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Visual: cartaz colorido de matemática — fundo creme quente, manchas suaves vermelho/amarelo/verde, cartões arredondados com sombra macia (sem bordas grossas tipo quadrinho). */
+:root{
+  --bg:#FFF7E8; --paper:#FFFFFF; --ink:#232323; --muted:#7A7265; --line:#F0E2C0;
+  --red:#E8432F; --red-ink:#FFFFFF; --redtint:#FCE0DB;
+  --yellow:#F4B400; --yellow-ink:#2B1E00; --yellowtint:#FFF1C7;
+  --green:#1FAE7A; --green-ink:#FFFFFF; --greentint:#D9F4E8;
+  --board:#232323; --board-ink:#FFE9A8;
+  --shadow:0 3px 0 rgba(35,25,10,.08), 0 8px 20px rgba(35,25,10,.07);
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1A160F; --paper:#241F15; --ink:#F6EEDC; --muted:#C7BBA0; --line:#3A3122;
+  --red:#FF6E55; --red-ink:#2B1006; --redtint:#432019;
+  --yellow:#FFCF42; --yellow-ink:#2B2000; --yellowtint:#3B2E0C;
+  --green:#3FE0A8; --green-ink:#07261B; --greentint:#133A2B;
+  --board:#0E0B07; --board-ink:#FFCF42;
+  --shadow:0 3px 0 rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1A160F; --paper:#241F15; --ink:#F6EEDC; --muted:#C7BBA0; --line:#3A3122;
+  --red:#FF6E55; --red-ink:#2B1006; --redtint:#432019;
+  --yellow:#FFCF42; --yellow-ink:#2B2000; --yellowtint:#3B2E0C;
+  --green:#3FE0A8; --green-ink:#07261B; --greentint:#133A2B;
+  --board:#0E0B07; --board-ink:#FFCF42;
+  --shadow:0 3px 0 rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.4); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(420px 320px at 100% -10%, color-mix(in srgb, var(--yellow) 22%, transparent), transparent 70%),
+    radial-gradient(380px 300px at -10% 20%, color-mix(in srgb, var(--green) 18%, transparent), transparent 70%),
+    radial-gradient(360px 280px at 105% 55%, color-mix(in srgb, var(--red) 14%, transparent), transparent 70%);
+  background-attachment:fixed;
+  color:var(--ink); font:16px/1.55 var(--f-body);
+  padding-block:0 112px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:640px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.18;margin:0;text-wrap:balance}
+h1{font-size:clamp(25px,7vw,34px);font-weight:800}
+h2{font-size:clamp(20px,5.2vw,25px);font-weight:700}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--f-mono)}
+.eyebrow{font:800 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 0 10px}
+.top-row{display:flex;align-items:center;gap:10px}
+.brand{font:800 18px var(--f-display);display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--yellow),var(--red));color:#fff;font:800 15px var(--f-mono)}
+.chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.chip{flex:1;min-width:30px;height:8px;border-radius:99px;background:var(--line);padding:0;position:relative;border:0}
+.chip::after{content:"";position:absolute;inset:-14px 0}
+.chip.done{background:var(--green)}
+.chip.now{background:var(--yellow)}
+
+.screen{display:flex;flex-direction:column;gap:16px;padding-top:18px}
+.card{background:var(--paper);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.card.red{background:var(--redtint)}
+.card.yellow{background:var(--yellowtint)}
+.card.green{background:var(--greentint)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn{border:0;background:var(--yellow);color:var(--yellow-ink);border-radius:999px;padding:13px 20px;font:800 15px var(--f-body);min-height:48px;box-shadow:var(--shadow)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn.green{background:var(--green);color:var(--green-ink)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.lead{font-size:1.05em;max-width:60ch}
+
+.faca{background:var(--greentint);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.faca>b{font:800 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+:root[data-theme="dark"] .faca>b, @media (prefers-color-scheme:dark){.faca>b{color:var(--green)}}
+.faca ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;counter-reset:f}
+.faca li{position:relative;padding-left:36px;min-height:26px;counter-increment:f}
+.faca li::before{content:counter(f);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--green);color:var(--green-ink);font:800 13px var(--f-mono);display:grid;place-items:center}
+
+.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.list li{position:relative;padding-left:28px}
+.list li::before{content:"✓";position:absolute;left:0;top:0;width:19px;height:19px;border-radius:6px;background:var(--yellow);color:var(--yellow-ink);font:800 12px var(--f-mono);display:grid;place-items:center}
+
+details.def{border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
+details.def[open]{box-shadow:0 0 0 2px var(--yellow),var(--shadow)}
+details.def summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;padding:13px 16px;font:700 clamp(16px,2.6vw,18px) var(--f-display);min-height:48px}
+details.def summary::-webkit-details-marker{display:none}
+details.def summary::after{content:"+";margin-left:auto;font:800 20px var(--f-mono);color:var(--red)}
+details.def[open] summary::after{content:"−"}
+details.def summary .n{font:800 12px var(--f-mono);color:#fff;background:var(--red);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none}
+details.def .body{padding:0 16px 16px;display:flex;flex-direction:column;gap:5px}
+.def .rig{font-size:.9em;color:var(--muted)}
+.def .ex{font:700 .9em var(--f-mono);color:var(--green)}
+
+.quadro{background:var(--board);color:var(--board-ink);border-radius:14px;padding:15px 17px;font:600 15px/1.7 var(--f-mono);overflow-x:auto;white-space:pre-wrap}
+.quadro b{color:#8FE6C2}
+.tab-sel{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:0;background:var(--paper);box-shadow:var(--shadow);border-radius:999px;padding:9px 18px;font:700 15px var(--f-body);min-height:44px}
+.tab[aria-selected="true"]{background:var(--red);color:var(--red-ink)}
+
+.ptable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+.ptable{width:100%;border-collapse:collapse}
+.ptable th,.ptable td{border:1px solid var(--line);padding:10px;text-align:center;font:700 15px var(--f-mono)}
+.ptable th{background:var(--yellowtint);font:800 12px var(--f-mono);letter-spacing:.04em}
+.ptable td.x{background:var(--board);color:var(--board-ink);font-weight:800}
+.relrow{display:flex;gap:8px;flex-wrap:wrap}
+.relbtn{flex:1;min-width:110px;border-radius:14px;padding:11px;font-weight:800;min-height:48px}
+.relbtn.inv{background:var(--redtint)}
+.relbtn.dir{background:var(--greentint)}
+.rng{display:flex;gap:6px;align-items:center;justify-content:center}
+.rng button{flex:none;width:34px;height:34px;border:0;background:var(--yellow);color:var(--yellow-ink);border-radius:9px;font:800 16px var(--f-mono)}
+.rng input{width:50px;flex:none;text-align:center;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:800 16px var(--f-mono);height:34px}
+.verdict{font:700 14px/1.5 var(--f-mono);padding:12px 14px;border-radius:12px;background:var(--board);color:var(--board-ink);overflow-wrap:anywhere}
+@media (max-width:420px){
+  .ptable th,.ptable td{padding:6px 4px;font-size:12.5px}
+  .rng{gap:4px}
+  .rng button{width:28px;height:28px;font-size:13px}
+  .rng input{width:40px;height:28px;font-size:13px}
+}
+
+.opt{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;border:0;background:var(--paper);box-shadow:var(--shadow);border-radius:14px;padding:13px 15px;min-height:52px}
+.opt .top-line{display:flex;gap:10px}
+.opt .letter{font:800 15px var(--f-mono);flex:none;min-width:28px;color:var(--red)}
+.opt .why{font-size:.9em;color:var(--muted);padding-left:38px}
+.opt.right{box-shadow:0 0 0 2px var(--green),var(--shadow);background:var(--greentint)}
+.opt.wrong{box-shadow:0 0 0 2px var(--red),var(--shadow);background:var(--redtint)}
+.opt.right .why{color:var(--ink)}
+.opt.right .letter{color:var(--green)}
+.q-rule{font:700 15px/1.6 var(--f-mono);background:var(--board);color:var(--board-ink);border-radius:12px;padding:10px 14px}
+.progress-q{font:800 12px var(--f-mono);letter-spacing:.08em;color:var(--red);text-transform:uppercase}
+.how{background:var(--yellowtint);border-radius:14px;padding:13px 16px}
+.how b{color:#6B4E00}
+@media (prefers-color-scheme:dark){.how b{color:var(--yellow)}}
+:root[data-theme="dark"] .how b{color:var(--yellow)}
+.how ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.meter{height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green))}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.nav .wrap{display:flex;gap:10px;align-items:center}
+.nav .btn{flex:1}
+.nav .pos{font:800 13px var(--f-mono);color:var(--muted);min-width:40px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand"><i>÷×</i>Regra de Três Composta</div>
+    </div>
+    <div class="chips" id="steps" role="tablist" aria-label="Etapas da aula"></div>
+  </header>
+
+  <main id="stage">
+
+    <!-- 0 INÍCIO -->
+    <section class="screen" data-title="Início">
+      <div class="stack">
+        <span class="eyebrow">Matemática · 8º ano</span>
+        <h1>6 pedreiros constroem um muro em 8 dias. E com só 4 pedreiros?</h1>
+        <p class="lead">Quando o problema tem <b>três informações que mudam ao mesmo tempo</b> (pedreiros, dias e metros de muro), uma regra de três simples não basta. Hoje você aprende a <b>regra de três composta</b>.</p>
+      </div>
+      <div class="card green">
+        <h3>Ao final você vai conseguir</h3>
+        <ul class="list" style="margin-top:10px">
+          <li>Dizer se duas grandezas são diretamente ou inversamente proporcionais.</li>
+          <li>Montar a tabela da regra de três composta.</li>
+          <li>Resolver problemas com mais de duas grandezas, como na lousa.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 1 CONCEITO -->
+    <section class="screen" data-title="Conceito" hidden>
+      <div class="stack">
+        <span class="eyebrow">Conceito</span>
+        <h2>As palavras, em ordem</h2>
+        <p class="muted">Toque em cada uma para abrir. Cada definição usa só palavras já explicadas antes.</p>
+      </div>
+      <details class="def" open><summary><span class="n">1</span>Razão</summary><div class="body"><span>A divisão entre dois números, para comparar o tamanho de um em relação ao outro.</span><span class="ex">Ex.: 6 para 8 é a razão 6/8</span></div></details>
+      <details class="def"><summary><span class="n">2</span>Proporção</summary><div class="body"><span>A igualdade entre duas razões.</span><span class="rig">Se 6/8 = 3/4, as razões formam uma proporção.</span><span class="ex">Ex.: 6/8 = 3/4</span></div></details>
+      <details class="def"><summary><span class="n">3</span>Grandeza</summary><div class="body"><span>Qualquer coisa que se pode medir ou contar, e que pode variar.</span><span class="ex">Ex.: número de pedreiros, dias, metros de muro</span></div></details>
+      <details class="def"><summary><span class="n">4</span>Grandezas diretamente proporcionais</summary><div class="body"><span>Quando uma aumenta, a outra aumenta na mesma proporção. Quando uma diminui, a outra também diminui.</span><span class="ex">Ex.: mais dias de trabalho, mais metros de muro prontos</span></div></details>
+      <details class="def"><summary><span class="n">5</span>Grandezas inversamente proporcionais</summary><div class="body"><span>Quando uma aumenta, a outra diminui na mesma proporção, e ao contrário.</span><span class="ex">Ex.: mais pedreiros trabalhando, menos dias são necessários</span></div></details>
+      <details class="def"><summary><span class="n">6</span>Regra de três simples</summary><div class="body"><span>Resolve um problema com só duas grandezas: uma conhecida nos dois casos, e a outra com um valor desconhecido.</span><span class="ex">Ex.: 2 torneiras enchem em 6h; 3 torneiras enchem em quanto tempo?</span></div></details>
+      <details class="def"><summary><span class="n">7</span>Regra de três composta</summary><div class="body"><span>Resolve um problema com <b>três ou mais grandezas</b> variando ao mesmo tempo.</span><span class="rig">Monta-se uma tabela e compara-se cada grandeza com a grandeza desconhecida, uma de cada vez.</span><span class="ex">Ex.: pedreiros, dias e metros de muro, todos juntos</span></div></details>
+
+      <div class="card">
+        <span class="eyebrow">Exemplo resolvido 1 — as duas grandezas diretas</span>
+        <p style="margin:8px 0 10px">6 costureiras cortam 90 camisetas em 3 dias. No mesmo ritmo, quantas camisetas 9 costureiras cortam em 5 dias?</p>
+        <div class="quadro">Costureiras | Dias | Camisetas
+     6      |  3   |    90
+     9      |  5   |    X
+
+Costureiras × camisetas: <b>direta</b> (mais costureira, mais camiseta)
+Dias × camisetas: <b>direta</b> (mais dias, mais camiseta)
+
+X / 90 = (9/6) × (5/3)
+X = 90 × 1,5 × 1,6667
+<b>X = 225 camisetas</b></div>
+        <p style="margin-top:10px">Prova real: 6 costureiras em 3 dias fazem 90 → cada costureira-dia rende 90÷(6×3) = 5 camisetas. 9 costureiras em 5 dias = 45 costureira-dias × 5 = <b>225</b>. Confere.</p>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Exemplo resolvido 2 — uma direta e uma inversa</span>
+        <p style="margin:8px 0 10px">6 pedreiros constroem um muro de 48 m em 8 dias. No mesmo ritmo, em quantos dias 4 pedreiros constroem um muro de 60 m?</p>
+        <div class="quadro">Pedreiros | Dias | Metros
+    6     |  8   |   48
+    4     |  X   |   60
+
+Pedreiros × dias: <b>inversa</b> (menos pedreiro, mais dias) → inverte a razão
+Metros × dias: <b>direta</b> (mais metro, mais dias) → mantém a razão
+
+X / 8 = (6/4) × (60/48)
+X = 8 × 1,5 × 1,25
+<b>X = 15 dias</b></div>
+        <p style="margin-top:10px">Prova real: 6 pedreiros × 8 dias = 48 pedreiro-dias para 48 m, ou seja, 1 m por pedreiro-dia. Para 60 m com 4 pedreiros: 60 ÷ 4 = <b>15 dias</b>. Confere.</p>
+      </div>
+
+      <div class="card yellow"><b>Erro comum:</b> multiplicar as duas razões sempre do mesmo jeito. Antes de multiplicar, pergunte: "se essa grandeza aumentar, a desconhecida aumenta ou diminui?" Se aumenta, é direta (mantém a razão). Se diminui, é inversa (inverte a razão).</div>
+    </section>
+
+    <!-- 2 LABORATÓRIO -->
+    <section class="screen" data-title="Laboratório" hidden>
+      <div class="stack">
+        <span class="eyebrow">Laboratório</span>
+        <h2>Monte sua própria regra de três composta</h2>
+      </div>
+      <div class="faca">
+        <b>Faça assim</b>
+        <ol>
+          <li>Escolha uma situação na aba.</li>
+          <li>Diga se cada grandeza é direta ou inversa em relação à desconhecida.</li>
+          <li>Ajuste os números e veja o resultado mudar.</li>
+        </ol>
+      </div>
+      <div class="tab-sel" role="tablist" id="labTabs"></div>
+      <div class="card" id="labCard"></div>
+    </section>
+
+    <!-- 3 EXERCÍCIOS -->
+    <section class="screen" data-title="Exercícios" hidden>
+      <div class="stack">
+        <span class="eyebrow">Exercícios</span>
+        <h2>5 problemas, do fácil ao difícil</h2>
+      </div>
+      <div id="quiz" class="stack"></div>
+    </section>
+
+    <!-- 4 FINAL -->
+    <section class="screen" data-title="Final" hidden>
+      <div class="stack">
+        <span class="eyebrow">Final</span>
+        <h2>Resumo da sua aula</h2>
+      </div>
+      <div class="card green stack" id="resumo"></div>
+      <div class="card stack">
+        <h3>Vídeo para rever</h3>
+        <p>Um exercício de regra de três composta resolvido passo a passo.</p>
+        <a class="btn" style="text-decoration:none;text-align:center" href="https://www.youtube.com/watch?v=uZW7T3HUZV4" target="_blank" rel="noopener">Abrir o vídeo no YouTube</a>
+        <span class="muted" style="font-size:14px">Link encontrado numa busca no YouTube. Duração e canal não foram conferidos.</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<nav class="nav"><div class="wrap">
+  <button class="btn alt" id="prev">Voltar</button>
+  <span class="pos mono" id="pos">1/5</span>
+  <button class="btn green" id="next">Próximo</button>
+</div></nav>
+
+<script>
+(function(){
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const state={quiz:{done:false,score:0,total:5}};
+
+/* ---------- laboratório ---------- */
+const SITS=[
+ {tab:'Pintores', label:'pintores', unit:'', col2:'dias', target:'dias', rows:[
+   {cols:{pintores:8,dias:6}, fixed:true},
+   {cols:{pintores:12,dias:null}, fixed:false}
+ ], rel:{pintores:'inv'}, context:'8 pintores pintam um muro em 6 dias. Com 12 pintores, no mesmo ritmo, quantos dias?'},
+ {tab:'Muro', label:'pedreiros', cols2:['dias','metros'], context:'6 pedreiros constroem 48 m de muro em 8 dias. Com 4 pedreiros, em quantos dias ficam prontos 60 m?',
+   base:{pedreiros:6,dias:8,metros:48}, alvo:{pedreiros:4,metros:60}, rel:{pedreiros:'inv',metros:'dir'}, unknown:'dias'},
+ {tab:'Costura', label:'costureiras', cols2:['dias','camisetas'], context:'6 costureiras cortam 90 camisetas em 3 dias. Com 9 costureiras, em 5 dias, quantas camisetas?',
+   base:{costureiras:6,dias:3,camisetas:90}, alvo:{costureiras:9,dias:5}, rel:{dias:'dir'}, unknown:'camisetas'}
+];
+let curSit=1; // começa no exemplo mais rico (Muro)
+function buildLabTabs(){
+  const t=$('#labTabs'); t.innerHTML='';
+  SITS.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=s.tab;b.setAttribute('role','tab');b.setAttribute('aria-selected',i===curSit);
+    b.addEventListener('click',()=>{curSit=i;buildLabTabs();drawLab()});t.appendChild(b)});
+}
+function drawLab(){
+  const s=SITS[curSit], card=$('#labCard');
+  if(s.tab==='Pintores'){
+    drawPintores(card,s); return;
+  }
+  // situações "Muro" e "Costura": 3 grandezas, incógnita fixa, 2 ajustáveis
+  const keys=Object.keys(s.base);
+  const unknown=s.unknown;
+  const relKeys=keys.filter(k=>k!==unknown);
+  if(!s.cur) s.cur={...s.base,...s.alvo};
+  const val=k=>s.cur[k]!==undefined?s.cur[k]:s.base[k];
+  card.innerHTML=`<p class="muted" style="margin-bottom:10px">${s.context}</p>
+    <div class="ptable-wrap"><table class="ptable"><thead><tr>${keys.map(k=>`<th>${k}</th>`).join('')}</tr></thead>
+    <tbody>
+      <tr>${keys.map(k=>`<td>${s.base[k]}</td>`).join('')}</tr>
+      <tr>${keys.map(k=>k===unknown?`<td class="x" id="labX">?</td>`:`<td><div class="rng"><button data-k="${k}" data-d="-1">−</button><input id="in_${k}" value="${val(k)}" inputmode="numeric"><button data-k="${k}" data-d="1">+</button></div></td>`).join('')}</tr>
+    </tbody></table></div>
+    <div class="relrow" style="margin-top:12px">${relKeys.map(k=>`<div class="relbtn ${s.rel[k]==='inv'?'inv':'dir'}" style="text-align:center">${k}: <span style="color:${s.rel[k]==='inv'?'var(--red)':'var(--green)'}">${s.rel[k]==='inv'?'inversa':'direta'}</span></div>`).join('')}</div>
+    <div class="verdict" id="labVerdict" style="margin-top:12px"></div>`;
+  function recalc(){
+    let X=s.base[unknown];
+    relKeys.forEach(k=>{
+      const r = val(k)/s.base[k];
+      X *= (s.rel[k]==='inv') ? (1/r) : r;
+    });
+    X=Math.round(X*100)/100;
+    $('#labX').textContent=X;
+    const parts=relKeys.map(k=>`${s.rel[k]==='inv'?`(${s.base[k]}/${val(k)})`:`(${val(k)}/${s.base[k]})`}`);
+    $('#labVerdict').textContent=`${unknown} = ${s.base[unknown]} × ${parts.join(' × ')} = ${X}`;
+  }
+  relKeys.forEach(k=>{
+    $('#in_'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));if(Number.isFinite(v)&&v>0){s.cur[k]=v;recalc()}});
+  });
+  $$('.rng button',card).forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k,d=+b.dataset.d; const cur=val(k); const nv=Math.max(1,cur+d);
+    s.cur[k]=nv; $('#in_'+k).value=nv; recalc();
+  }));
+  recalc();
+}
+function drawPintores(card,s){
+  if(!s.cur) s.cur=12;
+  card.innerHTML=`<p class="muted" style="margin-bottom:10px">${s.context}</p>
+    <div class="ptable-wrap"><table class="ptable"><thead><tr><th>pintores</th><th>dias</th></tr></thead><tbody>
+      <tr><td>8</td><td>6</td></tr>
+      <tr><td><div class="rng"><button id="pM">−</button><input id="pIn" value="${s.cur}" inputmode="numeric"><button id="pP">+</button></div></td><td class="x" id="pX">?</td></tr>
+    </tbody></table></div>
+    <div class="relrow" style="margin-top:12px"><div class="relbtn inv">pintores: <span style="color:var(--red)">inversa</span></div></div>
+    <div class="verdict" id="pVerdict" style="margin-top:12px"></div>`;
+  function recalc(){
+    const p=Math.max(1,parseFloat($('#pIn').value)||12);
+    const X=Math.round((6*8/p)*100)/100;
+    $('#pX').textContent=X;
+    $('#pVerdict').textContent=`dias = 6 × (8/${p}) = ${X}`;
+  }
+  $('#pIn').addEventListener('input',recalc);
+  $('#pM').addEventListener('click',()=>{const v=Math.max(1,(parseFloat($('#pIn').value)||12)-1);$('#pIn').value=v;recalc()});
+  $('#pP').addEventListener('click',()=>{const v=(parseFloat($('#pIn').value)||12)+1;$('#pIn').value=v;recalc()});
+  recalc();
+}
+buildLabTabs();drawLab();
+
+/* ---------- exercícios ---------- */
+const Q=[
+ {t:'4 entregadores fazem 60 entregas em 3 horas. No mesmo ritmo, quantas entregas 6 entregadores fazem em 5 horas?',
+  how:['Entregadores × entregas: direta (mais entregador, mais entrega).','Horas × entregas: direta (mais hora, mais entrega).','X = 60 × (6/4) × (5/3) = 150.'],ok:2,
+  o:[['100','Essa conta usaria só uma das razões, não as duas juntas.'],['120','Confira: 60 × (6/4) × (5/3), e não só uma multiplicação.'],['150','Certo: as duas grandezas são diretas, então as duas razões entram normais.'],['180','Essa conta inverteu uma razão que era direta.']]},
+ {t:'8 torneiras enchem uma piscina em 10 horas. No mesmo ritmo, 4 torneiras enchem a mesma piscina em quanto tempo?',
+  how:['Torneiras × horas: inversa (menos torneira, mais tempo).','Como a piscina é a mesma, só essa razão entra, e invertida.','X = 10 × (8/4) = 20 horas.'],ok:1,
+  o:[['5 horas','Isso seria se a relação fosse direta. Menos torneira enche mais devagar, não mais rápido.'],['20 horas','Certo: com metade das torneiras, demora o dobro do tempo.'],['10 horas','Mudar o número de torneiras muda o tempo sim, já que elas enchem junto.'],['40 horas','Conferindo: 4 torneiras é metade de 8, então o tempo dobra, não quadruplica.']]},
+ {t:'5 máquinas produzem 200 peças em 4 horas. No mesmo ritmo, quantas peças 8 máquinas produzem em 6 horas?',
+  how:['Máquinas × peças: direta.','Horas × peças: direta.','X = 200 × (8/5) × (6/4) = 480.'],ok:0,
+  o:[['480','Certo: 200 × (8/5) × (6/4) = 480 peças.'],['320','Essa conta usou só a razão das máquinas, esqueceu as horas.'],['300','Essa conta usou só a razão das horas, esqueceu as máquinas.'],['600','Confira as frações: (8/5) × (6/4) não dá 3.']]},
+ {t:'6 costureiras cortam 90 camisetas em 3 dias. No mesmo ritmo, com 9 costureiras, em quantos dias saem 225 camisetas?',
+  how:['Aqui a incógnita é dias, não camisetas.','Costureiras × dias: inversa (mais costureira, menos dias para a mesma produção por dia, mas aqui a produção também muda).','Melhor caminho: ache quanto 1 costureira faz por dia (90÷6÷3=5), depois 225÷9÷5 = 5 dias.'],ok:3,
+  o:[['3 dias','Confira: 9 costureiras em 3 dias fariam 135 camisetas, não 225.'],['4 dias','9 costureiras em 4 dias fariam 180 camisetas, ainda não é 225.'],['6 dias','9 costureiras em 6 dias fariam 270 camisetas, passou de 225.'],['5 dias','Certo: cada costureira corta 5 camisetas por dia; 9 × 5 dias × 5 = 225.']]},
+ {t:'5 pedreiros constroem 40 m de muro em 8 dias. No mesmo ritmo, quantos pedreiros são precisos para construir 60 m em 6 dias?',
+  how:['Pedreiros × dias: inversa.','Pedreiros × metros: direta.','X = 5 × (8/6) × (60/40) = 10 pedreiros.'],ok:1,
+  o:[['6 pedreiros','Essa conta não combina as duas razões corretamente.'],['10 pedreiros','Certo: 5 × (8/6) × (60/40) = 10.'],['12 pedreiros','Confira: a razão dos dias entra como 8/6, não 6/8, pois pedreiros e dias são inversos.'],['15 pedreiros','Esse valor é grande demais: para 60 m em só 6 dias, 10 pedreiros já bastam no mesmo ritmo.']]}
+];
+let qi=0;
+function drawQ(){
+  const box=$('#quiz');
+  if(qi>=Q.length){
+    state.quiz.done=true;
+    const pct=Math.round(state.quiz.score/Q.length*100);
+    box.innerHTML=`<div class="card green stack"><h3>Você acertou ${state.quiz.score} de ${Q.length}</h3><div class="mono" style="font:800 40px var(--f-display)">${pct}%</div>
+      <p class="muted">${state.quiz.score===Q.length?'Perfeito! Você domina a regra de três composta.':'Releia os problemas que errou e volte ao Laboratório para treinar de novo.'}</p>
+      <button class="btn alt" id="again">Refazer os exercícios</button></div>`;
+    $('#again').addEventListener('click',()=>{qi=0;state.quiz.score=0;state.quiz.done=false;drawQ()});
+    return;
+  }
+  const q=Q[qi];
+  box.innerHTML=`<span class="progress-q">Problema ${qi+1} de ${Q.length}</span><div class="meter" aria-hidden="true"><i style="width:${qi/Q.length*100}%"></i></div>
+    <h3>${q.t}</h3>
+    ${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="top-line"><span class="letter">${'ABCD'[i]})</span><span>${o[0]}</span></span><span class="why" hidden>${o[1]}</span></button>`).join('')}
+    <div class="how" id="how" hidden><b>Como resolver</b><ol>${q.how.map(h=>`<li>${h}</li>`).join('')}</ol></div>
+    <button class="btn" id="qnext" hidden>${qi===Q.length-1?'Ver resultado':'Próximo problema'}</button>`;
+  $$('.opt',box).forEach(b=>b.addEventListener('click',()=>{
+    const i=+b.dataset.i; if(i===q.ok) state.quiz.score++;
+    $$('.opt',box).forEach((x,k)=>{x.disabled=true;x.classList.toggle('right',k===q.ok);x.classList.toggle('wrong',k===i&&i!==q.ok);$('.why',x).hidden=false;
+      $('.letter',x).textContent=(k===q.ok?'✔ ':(k===i?'✘ ':''))+'ABCD'[k]+')'});
+    $('#how').hidden=false;$('#qnext').hidden=false;
+  }));
+  $('#qnext').addEventListener('click',()=>{qi++;drawQ();window.scrollTo({top:0})});
+}
+drawQ();
+
+function drawResumo(){
+  const q=state.quiz.done?`${state.quiz.score} de ${state.quiz.total} exercícios certos`:'Exercícios ainda não terminados';
+  $('#resumo').innerHTML=`<ul class="list"><li>${q}</li><li>Você viu grandezas diretas e inversas juntas numa mesma regra de três</li><li>Treinou com pedreiros, costureiras, pintores, máquinas e entregadores</li></ul>`;
+}
+
+/* ---------- navegação ---------- */
+const screens=$$('.screen'), stepsEl=$('#steps');
+screens.forEach((s,i)=>{const b=document.createElement('button');b.className='chip';b.setAttribute('role','tab');b.setAttribute('aria-label',`${i+1}. ${s.dataset.title}`);b.addEventListener('click',()=>go(i));stepsEl.appendChild(b)});
+let cur=0;
+function go(i){
+  cur=Math.max(0,Math.min(screens.length-1,i));
+  screens.forEach((s,k)=>s.hidden=k!==cur);
+  $$('.chip',stepsEl).forEach((b,k)=>{b.className='chip'+(k<cur?' done':k===cur?' now':'');b.setAttribute('aria-selected',k===cur)});
+  $('#pos').textContent=`${cur+1}/${screens.length}`;
+  $('#prev').disabled=cur===0;
+  const last=cur===screens.length-1;
+  $('#next').disabled=last; $('#next').textContent=last?'Fim':'Próximo';
+  if(last) drawResumo();
+  window.scrollTo({top:0});
+}
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#next').addEventListener('click',()=>go(cur+1));
+go(0);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Representando a variação de proporcionalidade</title>
+<style>
+  :root{
+    --fundo:#f4f2ff; --texto:#1e1b4b; --suave:#5b5a7a;
+    --indigo:#4f46e5; --indigoesc:#3730a3; --lilas:#ede9fe;
+    --laranja:#f97316; --verde:#16a34a; --verdeclaro:#dcfce7; --vermelho:#dc2626; --vermelhoclaro:#fee2e2;
+    --branco:#fff; --linha:#ddd8fb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--fundo);color:var(--texto);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.55}
+  .wrap{max-width:680px;margin:0 auto;padding:0 14px 50px}
+  p{margin:0 0 10px}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible,select:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+  [hidden]{display:none!important}
+
+  .topo{background:linear-gradient(135deg,var(--indigoesc),var(--indigo) 60%,#7c3aed);color:#fff;padding:22px 16px 30px;border-radius:0 0 28px 28px}
+  .topo .wrap{padding:0}
+  .etiqueta{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-size:.82rem;font-weight:700;letter-spacing:.03em}
+  .topo h1{margin:10px 0 6px;font-size:1.55rem;line-height:1.2}
+  .topo p{margin:0;opacity:.92;font-size:.98rem}
+
+  .aviso{background:#fff7ed;border:2px solid #fdba74;border-radius:16px;padding:12px 14px;margin:16px 0;font-size:.98rem;color:#7c2d12}
+  .aviso b{color:#c2410c}
+
+  .abas{position:sticky;top:0;z-index:20;background:var(--fundo);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+  .aba{flex:none;border:2px solid var(--linha);background:#fff;color:var(--indigoesc);border-radius:99px;font-weight:800;padding:6px 14px;min-height:42px}
+  .aba.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+  .aba.feita::after{content:" ✓"}
+
+  .card{background:var(--branco);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 6px 18px rgba(79,70,229,.12);scroll-margin-top:110px}
+  .card h2{margin:0 0 6px;font-size:1.25rem}
+  .num{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--indigo);color:#fff;font-weight:800;margin-right:8px}
+  .tit{display:flex;align-items:center;margin-bottom:8px}
+  .tit h2{margin:0;font-size:1.15rem;line-height:1.25}
+  .suave{color:var(--suave);font-size:.95rem}
+  .enun{font-weight:600}
+
+  .ideias{display:grid;gap:12px;margin-top:10px}
+  .ideia{border:2px solid var(--linha);border-radius:16px;padding:12px 14px;background:#fcfbff;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+  .ideia.vis{opacity:1;transform:none}
+  .ideia h3{margin:0 0 4px;font-size:1.02rem;color:var(--indigoesc)}
+  .ideia p{margin:0 0 4px;font-size:.98rem}
+  .formula{display:inline-block;background:var(--lilas);border-radius:10px;padding:3px 10px;font-weight:800;color:var(--indigoesc);margin:2px 0}
+  .ideia .formula{clip-path:inset(0 100% 0 0)}
+  .ideia.vis .formula{animation:escreve 1s steps(18,end) .3s forwards}
+  .pistas{width:100%;border-collapse:collapse;margin-top:10px;font-size:.97rem}
+  .pistas th,.pistas td{border:2px solid var(--linha);padding:8px 10px;text-align:left}
+  .pistas th{background:var(--lilas);color:var(--indigoesc)}
+
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15}
+  .frac>span:first-child{border-bottom:2px solid currentColor;padding:0 5px}
+  .frac>span:last-child{padding:0 5px}
+
+  table.dados{border-collapse:collapse;margin:8px 0;font-size:1rem}
+  table.dados th,table.dados td{border:2px solid var(--linha);padding:6px 14px;text-align:center}
+  table.dados th{background:var(--lilas);color:var(--indigoesc)}
+  table.dados tr.entra{animation:desliza .45s ease-out}
+
+  .btn{border:none;border-radius:99px;background:var(--indigo);color:#fff;font-weight:800;padding:12px 22px;min-height:48px;box-shadow:0 4px 0 var(--indigoesc)}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--indigoesc)}
+  .btn:disabled{opacity:.45;box-shadow:none}
+  .btn.contorno{background:#fff;color:var(--indigoesc);border:2px solid var(--indigo);box-shadow:none}
+  .btn.cheio{display:block;width:100%;margin-top:12px}
+  .btn.peq{padding:8px 16px;min-height:42px;font-size:.95rem}
+
+  .alts{display:grid;gap:8px;margin:10px 0}
+  .alt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--linha);background:#fff;color:var(--texto);border-radius:14px;padding:10px 12px;min-height:52px;font-weight:600;width:100%}
+  .alt b.l{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lilas);color:var(--indigoesc)}
+  .alt[aria-pressed=true]{border-color:var(--indigo);background:var(--lilas)}
+  .alt.certa{border-color:var(--verde);background:var(--verdeclaro)}
+  .alt.certa b.l{background:var(--verde);color:#fff}
+  .alt.errada{border-color:var(--vermelho);background:var(--vermelhoclaro);animation:treme .35s}
+  .alt.errada b.l{background:var(--vermelho);color:#fff}
+
+  .vf{border:2px solid var(--linha);border-radius:14px;padding:10px 12px;margin:10px 0;transition:background .3s,border-color .3s}
+  .vf p{margin:0 0 8px;font-weight:600}
+  .vf .bts{display:flex;gap:8px}
+  .vf .bts button{flex:1;border:2px solid var(--linha);background:#fff;border-radius:99px;font-weight:800;padding:8px;min-height:44px;color:var(--indigoesc)}
+  .vf.ok{border-color:var(--verde);background:var(--verdeclaro)}
+  .vf.no{border-color:var(--vermelho);background:var(--vermelhoclaro);animation:treme .35s}
+  .vf .bts button.sel{background:var(--indigo);border-color:var(--indigo);color:#fff}
+
+  .fb{margin:8px 0 0;font-size:.97rem;font-weight:700}
+  .fb.ok{color:#166534} .fb.no{color:#991b1b}
+  .linhasel{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+  .linhasel .rot{flex:1;min-width:150px;font-weight:700}
+  select{font:inherit;border:2px solid var(--linha);border-radius:12px;padding:10px;min-height:46px;background:#fff;color:var(--texto);flex:1;min-width:150px}
+  select.ok{border-color:var(--verde);background:var(--verdeclaro)}
+  select.no{border-color:var(--vermelho);background:var(--vermelhoclaro)}
+
+  /* Em movimento */
+  .demo{margin-top:12px;border:2px dashed var(--linha);border-radius:16px;padding:12px;background:#fcfbff;animation:desliza .4s ease-out}
+  .demo h3{margin:0 0 8px;font-size:1rem;color:var(--indigoesc)}
+  .linha-bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .msg{font-weight:700;min-height:26px;margin:6px 0;font-size:.97rem}
+  input[type=range]{width:100%;accent-color:var(--indigo);height:34px}
+  .valor{font-size:1.15rem;font-weight:800;color:var(--indigoesc)}
+
+  /* Q1: pilha de custos */
+  .q1d{display:flex;gap:16px;align-items:flex-end}
+  .pilha{display:flex;flex-direction:column-reverse;gap:2px;width:110px;flex:none;min-height:230px;justify-content:flex-start}
+  .pilha .base{height:64px;background:var(--indigo);color:#fff;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:.85rem}
+  .pilha .bl{height:14px;background:var(--laranja);border-radius:4px;transform-origin:bottom;animation:cresce .35s ease-out}
+  .q1d .info{flex:1;min-width:0}
+
+  /* Q2: classificar */
+  .mao{display:flex;gap:8px;flex-wrap:wrap;min-height:54px;margin:8px 0}
+  .carta{border:2px solid var(--indigo);background:#fff;color:var(--indigoesc);border-radius:12px;padding:8px 10px;font-weight:700;font-size:.92rem;text-align:left}
+  .carta.sel{background:var(--indigo);color:#fff;transform:scale(1.04)}
+  .carta.certo{border-color:var(--verde);background:var(--verdeclaro);color:#166534}
+  .carta.treme{animation:treme .35s}
+  .colunas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .col{border:2px solid var(--linha);border-radius:14px;padding:8px;min-height:120px;background:#fff;text-align:center}
+  .col b{display:block;margin-bottom:6px;color:var(--indigoesc);font-size:.95rem}
+  .col .slot{display:grid;gap:6px}
+
+  /* Q4: juntar números */
+  .linha-par{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;min-height:48px}
+  .chip{background:var(--lilas);color:var(--indigoesc);border-radius:99px;padding:8px 14px;font-weight:800;transition:transform .7s ease}
+  .chip.h{background:#ffedd5;color:#9a3412}
+  .linha-par .x{font-weight:800;transition:opacity .4s;width:16px;text-align:center}
+  .linha-par .res{width:90px;font-weight:800;color:#166534;opacity:0;transform:scale(.4);transition:opacity .4s .5s,transform .4s .5s}
+  .linha-par.junta .chip.v{transform:translateX(26px)}
+  .linha-par.junta .chip.h{transform:translateX(-26px)}
+  .linha-par.junta .x{opacity:0}
+  .linha-par.junta .res{opacity:1;transform:scale(1)}
+
+  /* Q5: painéis */
+  .painel{display:grid;gap:3px;margin:8px 0;width:max-content;max-width:100%}
+  .cel{width:24px;height:24px;background:var(--indigo);border-radius:4px;animation:surge .35s ease-out backwards}
+
+  /* Q6: dobrar x */
+  .relcards{display:grid;gap:8px}
+  .relcard{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--linha);border-radius:14px;padding:8px 12px;background:#fff;flex-wrap:wrap}
+  .relcard .f{font-weight:700}
+  .relcard .y{font-size:1.2rem;font-weight:800;color:var(--indigoesc);min-width:50px;text-align:right}
+  .tag{font-size:.85rem;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--lilas);color:var(--indigoesc);animation:surge .4s ease-out}
+  .tag.d{background:var(--verdeclaro);color:#166534} .tag.i{background:#dbeafe;color:#1e40af} .tag.n{background:var(--vermelhoclaro);color:#991b1b}
+
+  /* Resolução "escrita" */
+  .resolucao{margin-top:14px;border-top:2px dashed var(--linha);padding-top:12px}
+  .resolucao h3{margin:0 0 8px;font-size:1.02rem;color:var(--indigoesc);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .passos{list-style:none;margin:0;padding:0;counter-reset:p}
+  .passos li{position:relative;padding:0 0 12px 40px;counter-increment:p}
+  .passos li::before{content:counter(p);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--laranja);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.9rem}
+  .passos li::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--linha)}
+  .passos li:last-child::after{display:none}
+  .passos .tx{display:block}
+  .passos.escrevendo .tx{clip-path:inset(0 100% 0 0);animation:escreve var(--d,1s) steps(28,end) var(--a,0s) forwards}
+  .passos.escrevendo li::before{animation:surge .3s ease-out var(--a,0s) backwards}
+  .passos.rapido .tx,.passos.rapido li::before{animation:none!important;clip-path:none!important}
+  .resp{display:inline-block;background:var(--verde);color:#fff;border-radius:99px;padding:6px 16px;font-weight:800;margin-top:4px}
+  .resp.pop{animation:surge .5s ease-out var(--a,0s) backwards}
+  .modelo{background:var(--lilas);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:.98rem}
+  .modelo b{color:var(--indigoesc)}
+
+  .gab{display:grid;gap:10px;margin:10px 0}
+  .gab div{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--linha);border-radius:14px;padding:10px 12px;background:#fcfbff;opacity:0;transform:translateX(-16px);transition:opacity .5s,transform .5s}
+  .gab.vis div{opacity:1;transform:none}
+  .gab .q{flex:none;min-width:84px;background:var(--indigo);color:#fff;border-radius:10px;padding:6px 8px;font-weight:800;text-align:center}
+  .gab p{margin:0;font-size:.97rem}
+
+  .assina{margin-top:18px;text-align:center;font-weight:800}
+  .assina small{display:block;font-weight:500;color:var(--suave)}
+
+  @keyframes escreve{to{clip-path:inset(0 0 0 0)}}
+  @keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes surge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+  @keyframes cresce{from{transform:scaleY(0)}to{transform:none}}
+  @keyframes desliza{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+    .ideia,.gab div{opacity:1;transform:none}
+    .ideia .formula,.passos.escrevendo .tx{clip-path:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <span class="etiqueta">8º ano · Matemática · Prof. Thiago</span>
+    <h1>Representando a variação de proporcionalidade</h1>
+    <p>Apoio para a tarefa na Plataforma do Futuro: explicação, resolução e resposta correta.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="aviso">
+    <b>Atenção:</b> o que vale nota é a resposta na <b>Plataforma do Futuro</b>. Aqui você entende como resolver e confere as respostas no final.
+  </div>
+
+  <nav class="abas" id="abas" aria-label="Seções"></nav>
+
+  <main id="main"></main>
+
+  <div class="assina">Professor Thiago<small>Licenciado em Matemática</small></div>
+</div>
+
+<script>
+(function(){
+  var L='ABCD';
+  var main=document.getElementById('main');
+  var abas=document.getElementById('abas');
+  var reduz=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function f(a,b){return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';}
+  function br(n){return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:(n%1?2:0),maximumFractionDigits:2});}
+
+  /* número que "corre" até o valor final */
+  function ticker(el,de,para,ms,fmt){
+    fmt=fmt||br;
+    if(reduz||!window.requestAnimationFrame){ el.textContent=fmt(para); return; }
+    var t0=null;
+    function passo(t){
+      if(t0===null) t0=t;
+      var p=Math.min(1,(t-t0)/ms);
+      el.textContent=fmt(p===1?para:Math.round((de+(para-de)*p)*100)/100);
+      if(p<1) requestAnimationFrame(passo);
+    }
+    requestAnimationFrame(passo);
+  }
+  /* move o elemento para outro lugar, deslizando */
+  function voa(el,dest){
+    var a=el.getBoundingClientRect();
+    dest.appendChild(el);
+    var b=el.getBoundingClientRect();
+    if(!reduz && el.animate){
+      el.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)'},{transform:'none'}],{duration:550,easing:'ease'});
+    }
+  }
+
+  /* ---------------- Dados ---------------- */
+  var Q=[
+    {tipo:'vf',titulo:'Ecobags: custo fixo e custo que varia',
+     enun:'Uma cooperativa produz ecobags. Cada ecobag gasta R$ 8,00 de tecido e acabamento, e há um custo fixo diário de R$ 40,00 (aluguel e limpeza). O custo total C para n ecobags é <span class="formula">C = 8n + 40</span>. Classifique cada afirmação como certa ou errada.',
+     itens:[
+       {t:'O número 40 representa o custo fixo diário da cooperativa.',certo:true,why:'o 40 não depende de n: é o custo fixo.'},
+       {t:'A parcela 8n representa o custo que varia de acordo com a quantidade de ecobags.',certo:true,why:'o 8n cresce quando n cresce.'},
+       {t:'A relação entre n e C é diretamente proporcional, pois a expressão tem a forma C = 8n + 40.',certo:false,why:'proporcional direta não tem número somado, e aqui tem + 40.'},
+       {t:'Se a cooperativa não produzir nenhuma ecobag, o custo total será igual a zero.',certo:false,why:'com n = 0, C = 8 · 0 + 40 = 40.'}
+     ],
+     passos:[
+       'Leia a fórmula C = 8n + 40. O <b>8n</b> muda com a quantidade de ecobags (R$ 8 por ecobag). O <b>40</b> é fixo e não depende de n.',
+       '<b>A)</b> O 40 é o custo fixo diário (aluguel e limpeza). <b>Certo.</b>',
+       '<b>B)</b> O 8n muda quando n aumenta. <b>Certo.</b>',
+       '<b>C)</b> Direta pede fórmula só com número · n. Aqui tem + 40. <b>Errado.</b>',
+       '<b>D)</b> Com n = 0: C = 8 · 0 + 40 = 40, e não 0. <b>Errado.</b>'
+     ],
+     resp:'A certo · B certo · C errado · D errado',
+     gab:'A certo, B certo, C errado, D errado. Tem custo fixo (+ 40), então não é proporcional direta.'},
+
+    {tipo:'multi',titulo:'Quais situações são de proporcionalidade direta?',
+     enun:'Selecione <b>todas</b> as alternativas que apresentam proporcionalidade direta.',
+     alts:[
+       {t:'Uma papelaria cobra R$ 0,50 por página impressa, sem taxa adicional. O preço total depende da quantidade de páginas.',certo:true,why:'C = 0,50 · p. Dobra as páginas, dobra o preço.'},
+       {t:'Uma equipe divide igualmente 96 garrafas de água entre os participantes. Quanto maior o número de participantes, menor a quantidade por pessoa.',certo:false,why:'com mais gente, cada um recebe menos. Isso é inversa.'},
+       {t:'Um aplicativo de transporte cobra taxa fixa de R$ 6,00 mais R$ 2,00 por quilômetro.',certo:false,why:'tem taxa fixa somada (+ 6), então não é direta.'},
+       {t:'Uma receita usa 3 xícaras de farinha para cada bolo. Aumentando os bolos, aumenta a farinha.',certo:true,why:'F = 3 · b. Dobra os bolos, dobra a farinha.'}
+     ],
+     passos:[
+       'Faça duas perguntas: <b>se uma dobra, a outra dobra?</b> E <b>tem valor fixo somado?</b>',
+       '<b>A)</b> R$ 0,50 por página, sem taxa: C = 0,50 · p. Dobra a página, dobra o preço. <b>Direta.</b>',
+       '<b>B)</b> Dividir 96 garrafas: com o dobro de pessoas, cada um recebe a metade. Isso é <b>inversa</b>, e não direta.',
+       '<b>C)</b> Taxa fixa de R$ 6 mais R$ 2 por km. Tem número somado, então <b>não é direta</b>.',
+       '<b>D)</b> 3 xícaras por bolo: F = 3 · b. Dobra os bolos, dobra a farinha. <b>Direta.</b>'
+     ],
+     resp:'Alternativas A e D',
+     gab:'A e D. A B é inversa e a C tem taxa fixa.'},
+
+    {tipo:'single',titulo:'Cartões: qual é a expressão do custo?',
+     enun:'Uma associação faz cartões para uma campanha. Cada cartão custa R$ 3,50 e <b>não há custo fixo</b> adicional. Qual expressão representa o custo total C, em reais, para produzir q cartões? <span class="suave">(A tabela dessa questão está na plataforma.)</span>',
+     alts:['C = q + 3,50','C = 3,50q','C = 3,50 + q','C = 3,50q + 1'],c:1,
+     why:['soma em vez de multiplicar: 2 cartões daria 5,50, e o certo é 7,00.',null,'é o mesmo erro: 2 cartões daria 5,50.','não há custo fixo, então não existe o + 1.'],
+     passos:[
+       'Cada cartão custa 3,50 e não há custo fixo. Então o custo é só o preço de 1 cartão vezes a quantidade.',
+       'Teste com 2 cartões: 3,50 · 2 = 7,00.',
+       'A expressão é <b>C = 3,50 · q</b>.',
+       'As outras não servem: <b>C = q + 3,50</b> daria 5,50 para 2 cartões, e <b>C = 3,50q + 1</b> tem um + 1 que não existe no problema.'
+     ],
+     resp:'Alternativa B: C = 3,50q',
+     gab:'B) C = 3,50q. É o preço de 1 cartão vezes a quantidade, sem número somado.'},
+
+    {tipo:'single',titulo:'Mutirão de livros',
+     enun:'Uma biblioteca está de mudança e organiza os livros em caixas com voluntários. A quantidade de livros é fixa e todos trabalham no mesmo ritmo. Com 6 voluntários, quantas horas serão necessárias?',
+     extra:'<table class="dados"><tr><th>Voluntários</th><th>Horas</th></tr><tr><td>2</td><td>12</td></tr><tr><td>3</td><td>8</td></tr><tr><td>4</td><td>6</td></tr></table>',
+     alts:['3 horas.','4 horas.','6 horas.','18 horas.'],c:1,
+     why:['6 · 3 = 18, e o produto tem que ser 24.',null,'6 · 6 = 36, e o produto tem que ser 24.','com mais voluntários o tempo diminui, e 18 h é mais que as 12 h de 2 voluntários.'],
+     passos:[
+       'Mais voluntários, menos horas. É <b>inversa</b>: o produto voluntários · horas é sempre igual.',
+       'Confira: 2 · 12 = 24, 3 · 8 = 24 e 4 · 6 = 24. O produto é <b>24</b>.',
+       'Com 6 voluntários: 6 · horas = 24.',
+       'horas = 24 ÷ 6 = <b>4</b>.'
+     ],
+     resp:'Alternativa B: 4 horas',
+     gab:'B) 4 horas. É inversa: voluntários · horas = 24, e 6 · 4 = 24.'},
+
+    {tipo:'single',titulo:'Painéis de mosaico: Q = L²',
+     enun:'Um artista faz painéis quadrados de mosaico. A quantidade de peças Q depende da medida L do lado: <span class="formula">Q = L²</span>. Essa situação é de proporcionalidade direta?',
+     alts:['Sim, porque quando a medida do lado dobra, a quantidade de peças também dobra.','Sim, porque a quantidade de peças é obtida multiplicando a medida do lado por uma constante.','Não, porque a quantidade de peças depende do quadrado da medida do lado.','Não, porque a quantidade de peças diminui quando a medida do lado aumenta.'],c:2,
+     why:['dobrar o lado (2 → 4) leva as peças de 4 para 16: quadruplica, e não dobra.','Q = L · L, e L não é uma constante.',null,'as peças aumentam quando o lado aumenta, e não diminuem.'],
+     passos:[
+       'A fórmula é Q = L², que é L · L. Não é um número fixo vezes L.',
+       'Teste: L = 2 dá Q = 4. L = 4 dá Q = 16.',
+       'Dobrou o lado (2 → 4), mas as peças foram de 4 para 16: <b>quadruplicaram</b>, e não dobraram.',
+       'Então <b>não é proporcionalidade direta</b>, porque Q depende do quadrado de L.'
+     ],
+     resp:'Alternativa C',
+     gab:'C) Não, porque Q depende do quadrado do lado. Dobrar o lado quadruplica as peças.'},
+
+    {tipo:'rel',titulo:'Três relações: direta, inversa ou nenhuma?',
+     enun:'Analise as relações e identifique qual representa proporcionalidade <b>direta</b>, qual representa <b>inversa</b> e qual não representa nem uma nem outra.',
+     rels:[
+       {rot:'Relação 1: y = 5x',v:'d',why:'é da forma y = k · x, com k = 5.'},
+       {rot:'Relação 2: y = '+f(60,'x'),v:'i',why:'x · y = 60 é constante.'},
+       {rot:'Relação 3: y = 5x + 8',v:'n',why:'tem um número somado (+ 8).'}
+     ],
+     passos:[
+       'Olhe a forma de cada fórmula.',
+       '<b>Relação 1:</b> y = 5x é do tipo y = k · x (k = 5). Dobra x, dobra y. <b>Direta.</b>',
+       '<b>Relação 2:</b> y = '+f(60,'x')+', ou seja, x · y = 60 (produto constante). Dobra x, y cai pela metade. <b>Inversa.</b>',
+       '<b>Relação 3:</b> y = 5x + 8 tem um número somado. Dobra x, e y não dobra nem cai pela metade. <b>Nem direta nem inversa.</b>'
+     ],
+     modelo:'<b>Modelo de resposta (escreva com as suas palavras):</b> “A relação 1 é direta, porque é da forma y = k · x, com k = 5: se x dobra, y dobra. A relação 2 é inversa, porque x · y = 60 é constante: se x dobra, y cai pela metade. A relação 3 não é direta nem inversa, porque tem um valor somado (+ 8).”',
+     resp:'R1 direta · R2 inversa · R3 nenhuma',
+     gab:'Relação 1 é direta, Relação 2 é inversa, Relação 3 não é nenhuma das duas. Na plataforma, justifique com as suas palavras (você tem 2 tentativas).'}
+  ];
+
+  var IDEIAS=[
+    {t:'1 · Direta: dobra uma, dobra a outra',p:'Um ingresso custa R$ 12. Com 2 ingressos, pago 24. Com 3, pago 36.',f:'y = k · x',ex:'k é o número fixo (aqui, 12). Não tem número somado.'},
+    {t:'2 · Valor fixo somado: não é proporcional',p:'Em C = 8n + 40, o 40 é fixo. Com n = 0, o custo já é 40.',f:'y = k · x + número',ex:'Se tem número somado, não é direta.'},
+    {t:'3 · Inversa: uma sobe, a outra desce',p:'2 voluntários levam 12 h e 3 levam 8 h. O produto é sempre 24.',f:'x · y = k',ex:'Dobra x, y cai pela metade.'},
+    {t:'4 · Quadrado: também não é direta',p:'Em Q = L², dobrar L faz Q ficar 4 vezes maior, e não 2.',f:'y = x²',ex:'Dobrou uma e a outra não dobrou, então não é direta.'}
+  ];
+
+  /* ---------------- Utilidades de seção ---------------- */
+  function sec(id,html){ var s=document.createElement('section'); s.className='card'; s.id=id; s.innerHTML=html; main.appendChild(s); return s; }
+  function marca(id){ var a=abas.querySelector('[data-a="'+id+'"]'); if(a) a.classList.add('feita'); }
+  function cab(i,q){ return '<div class="tit"><span class="num">'+(i+1)+'</span><h2>'+q.titulo+'</h2></div><p class="enun">'+q.enun+'</p>'+(q.extra||''); }
+
+  /* resolução "escrita" na tela */
+  function resolucao(box,q,id){
+    var r=document.createElement('div'); r.className='resolucao'; r.hidden=true;
+    var h='<h3><span>Como resolver</span><button type="button" class="btn contorno peq" data-pula>Pular animação</button></h3><ol class="passos">';
+    var atraso=0;
+    q.passos.forEach(function(p){
+      var dur=Math.max(.7,Math.min(2.2,p.replace(/<[^>]+>/g,'').length*0.022));
+      h+='<li style="--a:'+atraso.toFixed(2)+'s;--d:'+dur.toFixed(2)+'s"><span class="tx">'+p+'</span></li>';
+      atraso+=dur+.15;
+    });
+    h+='</ol><span class="resp pop" style="--a:'+atraso.toFixed(2)+'s">Resposta correta: '+q.resp+'</span>';
+    if(q.modelo) h+='<div class="modelo">'+q.modelo+'</div>';
+    r.innerHTML=h;
+    var ol=r.querySelector('.passos'), pular=r.querySelector('[data-pula]');
+    pular.onclick=function(){ ol.classList.add('rapido'); r.querySelector('.resp').style.animation='none'; };
+    var b=document.createElement('button'); b.type='button'; b.className='btn contorno cheio'; b.textContent='Ver como resolver';
+    b.onclick=function(){
+      r.hidden=!r.hidden;
+      b.textContent=r.hidden?'Ver como resolver':'Esconder a resolução';
+      ol.classList.remove('escrevendo','rapido');
+      if(!r.hidden){ void ol.offsetWidth; ol.classList.add('escrevendo'); marca(id); }
+    };
+    box.appendChild(b); box.appendChild(r);
+  }
+
+  /* bloco "Ver em movimento" */
+  function demo(box,rotulo,montar){
+    var b=document.createElement('button'); b.type='button'; b.className='btn contorno cheio'; b.textContent=rotulo;
+    var area=document.createElement('div'); area.className='demo'; area.hidden=true;
+    var montado=false;
+    b.onclick=function(){
+      area.hidden=!area.hidden;
+      b.textContent=area.hidden?rotulo:'Esconder o movimento';
+      if(!area.hidden && !montado){ montado=true; montar(area); }
+    };
+    box.appendChild(b); box.appendChild(area);
+  }
+
+  /* ---------------- Seção: ideias ---------------- */
+  function secIdeias(){
+    var h='<h2>Antes de resolver: 4 ideias</h2><p class="suave">Leia primeiro. Elas resolvem quase tudo da tarefa.</p><div class="ideias">';
+    IDEIAS.forEach(function(d){ h+='<div class="ideia"><h3>'+d.t+'</h3><p>'+d.p+'</p><span class="formula">'+d.f+'</span><p>'+d.ex+'</p></div>'; });
+    h+='</div><table class="pistas"><tr><th>Pista na fórmula</th><th>Tipo</th></tr>'+
+       '<tr><td>só número · x</td><td>Direta</td></tr>'+
+       '<tr><td>x · y = número (ou y = número ÷ x)</td><td>Inversa</td></tr>'+
+       '<tr><td>tem número somado (+ 8)</td><td>Nenhuma</td></tr>'+
+       '<tr><td>tem x² (ou L²)</td><td>Nenhuma</td></tr></table>';
+    sec('ideias',h);
+  }
+
+  /* ---------------- Animações das questões ---------------- */
+  function demoQ1(a){
+    a.innerHTML='<h3>Empilhe os custos</h3><div class="q1d"><div class="pilha" id="pilha"></div><div class="info">'+
+      '<label for="rng1">Ecobags produzidas: <span class="valor" id="n1">0</span></label>'+
+      '<input type="range" id="rng1" min="0" max="10" value="0">'+
+      '<p class="msg" id="m1"></p><p class="valor" id="c1"></p></div></div>';
+    var pilha=a.querySelector('#pilha'), rng=a.querySelector('#rng1'), n=0;
+    function desenha(novo){
+      var v=+rng.value;
+      pilha.innerHTML='<div class="base">R$ 40 fixo</div>';
+      for(var i=0;i<v;i++){ var bl=document.createElement('div'); bl.className='bl'; if(!(novo&&i===v-1)) bl.style.animation='none'; bl.title='R$ 8'; pilha.appendChild(bl); }
+      a.querySelector('#n1').textContent=v;
+      a.querySelector('#c1').textContent='C = 8 · '+v+' + 40 = R$ '+(8*v+40);
+      a.querySelector('#m1').textContent=v===0?'Nenhuma ecobag, e o custo já é R$ 40. Por isso a D está errada.':'Cada bloco laranja é R$ 8. O azul (R$ 40) não sai dali.';
+    }
+    rng.oninput=function(){ var antes=n; n=+rng.value; desenha(n>antes); };
+    desenha(false);
+  }
+
+  function demoQ2(a){
+    var itens=[
+      {t:'A) R$ 0,50 por página',v:'d',ok:'dobra as páginas, dobra o preço.',no:'não tem taxa fixa e dobra junto.'},
+      {t:'B) Dividir 96 garrafas',v:'i',ok:'com mais gente, cada um recebe menos.',no:'mais participantes, menos garrafas para cada um.'},
+      {t:'C) Taxa fixa + R$ 2 por km',v:'n',ok:'tem a taxa fixa somada (+ 6).',no:'tem uma taxa fixa somada.'},
+      {t:'D) 3 xícaras por bolo',v:'d',ok:'dobra os bolos, dobra a farinha.',no:'é só número vezes a quantidade de bolos.'}
+    ];
+    a.innerHTML='<h3>Arraste cada situação para o grupo certo</h3><p class="msg" id="m2">Toque num cartão e depois na coluna.</p>'+
+      '<div class="mao" id="mao"></div>'+
+      '<div class="colunas">'+
+        '<div class="col" data-v="d" role="button" tabindex="0"><b>Direta</b><div class="slot"></div></div>'+
+        '<div class="col" data-v="i" role="button" tabindex="0"><b>Inversa</b><div class="slot"></div></div>'+
+        '<div class="col" data-v="n" role="button" tabindex="0"><b>Nenhuma</b><div class="slot"></div></div>'+
+      '</div><div class="linha-bts"><button type="button" class="btn contorno peq" id="auto2">Mostrar sozinho</button><button type="button" class="btn contorno peq" id="rei2">Recomeçar</button></div>';
+    var mao=a.querySelector('#mao'), msg=a.querySelector('#m2'), sel=null, cartas=[], colocadas=0, timers=[];
+    function cria(){
+      mao.innerHTML=''; cartas=[]; colocadas=0; sel=null;
+      itens.forEach(function(it,i){
+        var c=document.createElement('button'); c.type='button'; c.className='carta'; c.textContent=it.t; c.dataset.i=i;
+        c.onclick=function(){ if(c.disabled) return; cartas.forEach(function(x){x.classList.remove('sel')}); sel=c; c.classList.add('sel'); msg.textContent='Agora toque na coluna.'; };
+        mao.appendChild(c); cartas.push(c);
+      });
+      [].forEach.call(a.querySelectorAll('.slot'),function(s){s.innerHTML=''});
+    }
+    function coloca(c,col){
+      var it=itens[+c.dataset.i];
+      if(col.dataset.v===it.v){
+        c.classList.remove('sel'); c.classList.add('certo'); c.disabled=true; voa(c,col.querySelector('.slot')); sel=null; colocadas++;
+        msg.textContent='Isso: '+it.ok+(colocadas===itens.length?' Tudo no lugar!':'');
+      } else {
+        c.classList.add('treme'); setTimeout(function(){c.classList.remove('treme')},400);
+        msg.textContent='Ainda não: '+it.no;
+      }
+    }
+    [].forEach.call(a.querySelectorAll('.col'),function(col){
+      function acao(){ if(!sel){ msg.textContent='Escolha primeiro um cartão.'; return; } coloca(sel,col); }
+      col.onclick=acao; col.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); acao(); } };
+    });
+    a.querySelector('#rei2').onclick=function(){ timers.forEach(clearTimeout); timers=[]; cria(); msg.textContent='Toque num cartão e depois na coluna.'; };
+    a.querySelector('#auto2').onclick=function(){
+      timers.forEach(clearTimeout); timers=[]; cria();
+      itens.forEach(function(it,i){
+        timers.push(setTimeout(function(){
+          var c=cartas[i], col=a.querySelector('.col[data-v="'+it.v+'"]');
+          if(c && !c.disabled){ c.classList.add('sel'); coloca(c,col); }
+        },(reduz?0:700)*(i+1)));
+      });
+    };
+    cria();
+  }
+
+  function demoQ3(a){
+    a.innerHTML='<h3>Faça os cartões, um por um</h3><table class="dados" id="t3"><tr><th>Cartões (q)</th><th>Custo (C)</th></tr></table>'+
+      '<p class="msg" id="m3">Toque em “+ 1 cartão”.</p><p class="valor" id="f3"></p>'+
+      '<div class="linha-bts"><button type="button" class="btn peq" id="mais3">+ 1 cartão</button><button type="button" class="btn contorno peq" id="rei3">Recomeçar</button></div>';
+    var t=a.querySelector('#t3'), q=0;
+    a.querySelector('#mais3').onclick=function(){
+      if(q>=6){ a.querySelector('#m3').textContent='Chega por aqui. O padrão já apareceu.'; return; }
+      q++;
+      var tr=document.createElement('tr'); tr.className='entra';
+      tr.innerHTML='<td>'+q+'</td><td>3,50 × '+q+' = <b>'+(3.5*q).toFixed(2).replace('.',',')+'</b></td>';
+      t.appendChild(tr);
+      var m=a.querySelector('#m3'), ff=a.querySelector('#f3');
+      if(q<3){ m.textContent='Cada cartão soma R$ 3,50.'; ff.textContent=''; }
+      else { m.textContent='Repare: é sempre 3,50 vezes a quantidade.'; ff.textContent='C = 3,50 · q'; }
+    };
+    a.querySelector('#rei3').onclick=function(){ q=0; t.innerHTML='<tr><th>Cartões (q)</th><th>Custo (C)</th></tr>'; a.querySelector('#m3').textContent='Toque em “+ 1 cartão”.'; a.querySelector('#f3').textContent=''; };
+  }
+
+  function demoQ4(a){
+    var pares=[[2,12],[3,8],[4,6]];
+    var h='<h3>Veja o 24 aparecer</h3>';
+    pares.forEach(function(p,i){
+      h+='<div class="linha-par" data-i="'+i+'"><span class="chip v">'+p[0]+' voluntários</span><span class="x">×</span><span class="chip h">'+p[1]+' horas</span><span class="res">= '+(p[0]*p[1])+'</span></div>';
+    });
+    h+='<div class="linha-par" id="seis" hidden><span class="chip v">6 voluntários</span><span class="x">×</span><span class="chip h" id="hh">0 horas</span><span class="res" style="opacity:1;transform:none">= 24</span></div>'+
+       '<p class="msg" id="m4">Toque em “Juntar os números”.</p>'+
+       '<div class="linha-bts"><button type="button" class="btn peq" id="j4">Juntar os números</button><button type="button" class="btn peq" id="s4" disabled>E com 6 voluntários?</button><button type="button" class="btn contorno peq" id="r4">Recomeçar</button></div>';
+    a.innerHTML=h;
+    var linhas=[].slice.call(a.querySelectorAll('.linha-par[data-i]')), m=a.querySelector('#m4'), seis=a.querySelector('#seis'), bs=a.querySelector('#s4');
+    a.querySelector('#j4').onclick=function(){
+      linhas.forEach(function(l,i){ setTimeout(function(){ l.classList.add('junta'); },reduz?0:i*450); });
+      m.textContent='Sempre dá 24: voluntários × horas é constante. Isso é inversa.'; bs.disabled=false;
+    };
+    bs.onclick=function(){
+      seis.hidden=false; var hh=a.querySelector('#hh');
+      ticker(hh,0,4,1200,function(v){return Math.round(v)+' horas'});
+      m.textContent='6 × ? = 24, então ? = 24 ÷ 6 = 4 horas.';
+    };
+    a.querySelector('#r4').onclick=function(){
+      linhas.forEach(function(l){l.classList.remove('junta')}); seis.hidden=true; bs.disabled=true; m.textContent='Toque em “Juntar os números”.';
+    };
+  }
+
+  function demoQ5(a){
+    a.innerHTML='<h3>Cresça o painel</h3><label for="rng5">Lado L: <span class="valor" id="l5">1</span></label>'+
+      '<input type="range" id="rng5" min="1" max="6" value="1"><div class="painel" id="p5"></div>'+
+      '<p class="valor" id="q5"></p><p class="msg" id="m5"></p>'+
+      '<div class="linha-bts"><button type="button" class="btn peq" id="d5">Dobrar o lado</button></div>';
+    var rng=a.querySelector('#rng5'), p=a.querySelector('#p5'), m=a.querySelector('#m5');
+    function desenha(){
+      var L=+rng.value; p.innerHTML=''; p.style.gridTemplateColumns='repeat('+L+',24px)';
+      for(var i=0;i<L*L;i++){ var c=document.createElement('div'); c.className='cel'; c.style.animationDelay=(reduz?0:i*18)+'ms'; p.appendChild(c); }
+      a.querySelector('#l5').textContent=L; a.querySelector('#q5').textContent='Q = '+L+'² = '+(L*L)+' peças';
+      a.querySelector('#d5').disabled=(L>3);
+    }
+    rng.oninput=function(){ m.textContent=''; desenha(); };
+    a.querySelector('#d5').onclick=function(){
+      var L=+rng.value, novo=L*2; rng.value=novo; desenha();
+      m.textContent='O lado dobrou ('+L+' → '+novo+'), mas as peças foram de '+(L*L)+' para '+(novo*novo)+': ficaram '+((novo*novo)/(L*L))+' vezes maiores, e não 2.';
+    };
+    desenha();
+  }
+
+  function demoQ6(a){
+    var x=3, prev=null;
+    a.innerHTML='<h3>Dobre o x e veja o y</h3><p>x agora é <span class="valor" id="x6">3</span></p><div class="relcards" id="rc"></div>'+
+      '<p class="msg" id="m6"></p><div class="linha-bts"><button type="button" class="btn peq" id="d6">Dobrar o x</button><button type="button" class="btn contorno peq" id="r6">Voltar ao início</button></div>';
+    var defs=[
+      {nome:'Relação 1: y = 5x',y:function(x){return 5*x}},
+      {nome:'Relação 2: y = 60 ÷ x',y:function(x){return 60/x}},
+      {nome:'Relação 3: y = 5x + 8',y:function(x){return 5*x+8}}
+    ];
+    var rc=a.querySelector('#rc'), cards=[];
+    defs.forEach(function(d){
+      var el=document.createElement('div'); el.className='relcard';
+      el.innerHTML='<span class="f">'+d.nome+'</span><span class="tagarea"></span><span class="y">'+br(d.y(x))+'</span>';
+      rc.appendChild(el); cards.push(el);
+    });
+    function tag(i,antes,depois){
+      var r=depois/antes, cls='n', txt='nem × 2 nem ÷ 2';
+      if(Math.abs(r-2)<1e-9){cls='d';txt='y × 2';} else if(Math.abs(r-.5)<1e-9){cls='i';txt='y ÷ 2';}
+      return '<span class="tag '+cls+'">'+txt+'</span>';
+    }
+    a.querySelector('#d6').onclick=function(){
+      if(x>=12){ a.querySelector('#m6').textContent='Já dobrou bastante. Volte ao início para repetir.'; return; }
+      var antes=x; x=x*2; a.querySelector('#x6').textContent=x;
+      defs.forEach(function(d,i){
+        var ya=d.y(antes), yb=d.y(x);
+        cards[i].querySelector('.tagarea').innerHTML=tag(i,ya,yb);
+        ticker(cards[i].querySelector('.y'),ya,yb,700);
+      });
+      a.querySelector('#m6').textContent='Direta: y dobra. Inversa: y cai pela metade. A terceira não faz nenhum dos dois.';
+    };
+    a.querySelector('#r6').onclick=function(){
+      x=3; a.querySelector('#x6').textContent=x;
+      defs.forEach(function(d,i){ cards[i].querySelector('.tagarea').innerHTML=''; cards[i].querySelector('.y').textContent=br(d.y(x)); });
+      a.querySelector('#m6').textContent='';
+    };
+  }
+
+  var DEMOS=[
+    ['Ver em movimento: empilhar os custos',demoQ1],
+    ['Ver em movimento: separar as situações',demoQ2],
+    ['Ver em movimento: fazer os cartões',demoQ3],
+    ['Ver em movimento: juntar os números',demoQ4],
+    ['Ver em movimento: crescer o painel',demoQ5],
+    ['Ver em movimento: dobrar o x',demoQ6]
+  ];
+
+  /* ---------------- Questões ---------------- */
+  function qVF(i,q){
+    var s=sec('q'+(i+1),cab(i,q)); var acertos=0;
+    q.itens.forEach(function(it,k){
+      var d=document.createElement('div'); d.className='vf';
+      d.innerHTML='<p><b>'+L[k]+')</b> '+it.t+'</p><div class="bts"><button type="button" data-v="1">Certo</button><button type="button" data-v="0">Errado</button></div><div class="fb"></div>';
+      var fb=d.querySelector('.fb'), bs=d.querySelectorAll('button'), travado=false;
+      [].forEach.call(bs,function(b){
+        b.onclick=function(){
+          if(travado) return;
+          var v=(b.dataset.v==='1');
+          [].forEach.call(bs,function(x){x.classList.remove('sel')}); b.classList.add('sel');
+          d.classList.remove('no'); void d.offsetWidth;
+          if(v===it.certo){ d.className='vf ok'; fb.className='fb ok'; fb.textContent='Isso mesmo: '+it.why; travado=true; acertos++; if(acertos===q.itens.length){marca('q'+(i+1));} }
+          else { d.className='vf no'; fb.className='fb no'; fb.textContent='Revise: pense de novo. Dica: '+it.why; }
+        };
+      });
+      s.appendChild(d);
+    });
+    demo(s,DEMOS[i][0],DEMOS[i][1]);
+    resolucao(s,q,'q'+(i+1));
+  }
+
+  function qMulti(i,q){
+    var s=sec('q'+(i+1),cab(i,q));
+    var box=document.createElement('div'); box.className='alts';
+    var sel={};
+    q.alts.forEach(function(a,k){
+      var b=document.createElement('button'); b.type='button'; b.className='alt'; b.setAttribute('aria-pressed','false');
+      b.innerHTML='<b class="l">'+L[k]+'</b><span>'+a.t+'</span>';
+      b.onclick=function(){ sel[k]=!sel[k]; b.setAttribute('aria-pressed',sel[k]?'true':'false'); };
+      box.appendChild(b);
+    });
+    s.appendChild(box);
+    var fb=document.createElement('div'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+    var conf=document.createElement('button'); conf.type='button'; conf.className='btn cheio'; conf.textContent='Conferir';
+    conf.onclick=function(){
+      var tudo=true, msgs=[];
+      [].forEach.call(box.children,function(b,k){
+        var a=q.alts[k], marcado=!!sel[k];
+        b.classList.remove('certa','errada');
+        if(a.certo) b.classList.add('certa'); else if(marcado) b.classList.add('errada');
+        if(marcado!==a.certo){ tudo=false; msgs.push(L[k]+') '+a.why); }
+      });
+      if(tudo){ fb.className='fb ok'; fb.textContent='Acertou todas! Veja abaixo como resolver.'; marca('q'+(i+1)); }
+      else { fb.className='fb no'; fb.textContent='Quase. Confira: '+msgs.join(' | '); }
+    };
+    s.appendChild(conf); s.appendChild(fb);
+    demo(s,DEMOS[i][0],DEMOS[i][1]);
+    resolucao(s,q,'q'+(i+1));
+  }
+
+  function qSingle(i,q){
+    var s=sec('q'+(i+1),cab(i,q));
+    var box=document.createElement('div'); box.className='alts';
+    var fb=document.createElement('div'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+    var ok=false;
+    q.alts.forEach(function(t,k){
+      var b=document.createElement('button'); b.type='button'; b.className='alt';
+      b.innerHTML='<b class="l">'+L[k]+'</b><span>'+t+'</span>';
+      b.onclick=function(){
+        if(ok||b.disabled) return;
+        if(k===q.c){ ok=true; b.classList.add('certa'); [].forEach.call(box.children,function(x){x.disabled=true}); fb.className='fb ok'; fb.textContent='Correto! Veja abaixo como resolver.'; marca('q'+(i+1)); }
+        else { b.classList.add('errada'); b.disabled=true; fb.className='fb no'; fb.textContent='Não é essa: '+q.why[k]+' Tente outra.'; }
+      };
+      box.appendChild(b);
+    });
+    s.appendChild(box); s.appendChild(fb);
+    demo(s,DEMOS[i][0],DEMOS[i][1]);
+    resolucao(s,q,'q'+(i+1));
+  }
+
+  function qRel(i,q){
+    var s=sec('q'+(i+1),cab(i,q));
+    var sels=[];
+    q.rels.forEach(function(r){
+      var d=document.createElement('div'); d.className='linhasel';
+      d.innerHTML='<span class="rot">'+r.rot+'</span><select aria-label="Tipo"><option value="">Escolha...</option><option value="d">Direta</option><option value="i">Inversa</option><option value="n">Nem direta nem inversa</option></select>';
+      s.appendChild(d); sels.push(d.querySelector('select'));
+    });
+    var fb=document.createElement('div'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+    var conf=document.createElement('button'); conf.type='button'; conf.className='btn cheio'; conf.textContent='Conferir';
+    conf.onclick=function(){
+      var tudo=true, msgs=[];
+      sels.forEach(function(se,k){
+        se.classList.remove('ok','no');
+        if(se.value===q.rels[k].v){ se.classList.add('ok'); }
+        else { se.classList.add('no'); tudo=false; if(se.value) msgs.push('Relação '+(k+1)+': '+q.rels[k].why); }
+      });
+      if(tudo){ fb.className='fb ok'; fb.textContent='Isso! Agora veja o modelo para escrever a justificativa.'; marca('q'+(i+1)); }
+      else { fb.className='fb no'; fb.textContent=msgs.length?('Revise. Dica: '+msgs.join(' | ')):'Escolha o tipo das três relações.'; }
+    };
+    s.appendChild(conf); s.appendChild(fb);
+    demo(s,DEMOS[i][0],DEMOS[i][1]);
+    resolucao(s,q,'q'+(i+1));
+  }
+
+  /* ---------------- Respostas finais ---------------- */
+  function secGab(){
+    var h='<h2>Respostas para marcar na plataforma</h2><p>Você chegou até aqui. Confira se cada resposta faz sentido para você e, com calma, responda na <b>Plataforma do Futuro</b>.</p><div class="gab" id="gabl">';
+    Q.forEach(function(q,i){ h+='<div style="transition-delay:'+(reduz?0:i*0.12)+'s"><span class="q">Questão '+(i+1)+'</span><p>'+q.gab+'</p></div>'; });
+    h+='</div><div class="aviso" style="margin:10px 0 0"><b>Lembre:</b> o que vale nota é a resposta na Plataforma do Futuro. Na Questão 6, escreva a justificativa com as suas palavras.</div>';
+    sec('gab',h);
+  }
+
+  /* ---------------- Montagem ---------------- */
+  secIdeias();
+  Q.forEach(function(q,i){
+    if(q.tipo==='vf') qVF(i,q);
+    else if(q.tipo==='multi') qMulti(i,q);
+    else if(q.tipo==='single') qSingle(i,q);
+    else qRel(i,q);
+  });
+  secGab();
+
+  var ABAS=[['ideias','Ideias']];
+  Q.forEach(function(q,i){ ABAS.push(['q'+(i+1),'Q'+(i+1),'Questão '+(i+1)]); });
+  ABAS.push(['gab','Respostas']);
+  ABAS.forEach(function(a){
+    var b=document.createElement('button'); b.type='button'; b.className='aba'; b.dataset.a=a[0]; b.textContent=a[1]; if(a[2]) b.setAttribute('aria-label',a[2]);
+    b.onclick=function(){
+      var alvo=document.getElementById(a[0]);
+      if(alvo && alvo.scrollIntoView) alvo.scrollIntoView({behavior:'smooth',block:'start'});
+      [].forEach.call(abas.children,function(x){x.classList.remove('on')}); b.classList.add('on');
+    };
+    abas.appendChild(b);
+  });
+  abas.firstChild.classList.add('on');
+
+  /* entrada animada quando aparece na tela */
+  var alvos=[].slice.call(document.querySelectorAll('.ideia,#gabl'));
+  if(window.IntersectionObserver && !reduz){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('vis'); io.unobserve(e.target); } }); },{threshold:.25});
+    alvos.forEach(function(el,i){ el.style.transitionDelay=(el.classList.contains('ideia')?i*0.12:0)+'s'; io.observe(el); });
+  } else { alvos.forEach(function(el){ el.classList.add('vis'); }); }
+})();
+</script>
+</body>
+</html>
+

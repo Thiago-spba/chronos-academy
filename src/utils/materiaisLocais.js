@@ -19,6 +19,13 @@ const LOCAIS = {
   'https://thiago-spba.github.io/laboratorio-grandezas-8ano': '/materiais/laboratorio-grandezas-8ano/',
   'https://thiago-spba.github.io/casa-inteligente-1ano': '/materiais/casa-inteligente-1ano/',
   'https://thiago-spba.github.io/revisa-ai': '/materiais/revisa-ai/',
+  'https://mat-thiago.netlify.app': '/materiais/mat-thiago/',
+  'https://mat-thiago-7ano.netlify.app': '/materiais/mat-thiago-7ano/',
+  'https://construtor-moacyr.netlify.app': '/materiais/construtor-moacyr/',
+  'https://direta-inversa-8ano.netlify.app': '/materiais/direta-inversa-8ano/',
+  'https://moda-e-media.netlify.app': '/materiais/moda-e-media/',
+  'https://acheox-mat.netlify.app': '/materiais/acheox-mat/',
+  'https://radar-moacir.netlify.app': '/materiais/radar-moacir/',
 };
 
 const limpar = (u) => String(u || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detetive dos Dados</title>
+<style>:root{color-scheme:light dark}body{margin:0}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Layout: abas Aula / Jogo / Tarefa; no jogo, gráfico ou tabela em cima e perguntas embaixo, tudo em uma coluna */
+:root{
+  --bg:#fff6ef; --fg:#2a1530; --muted:#6b5575; --panel:#ffffff; --line:#ecd9e2;
+  --accent:#c2185b; --on-accent:#ffffff; --ok:#12795a; --bad:#b3261e; --bar:#0e9f9a; --sun:#f5b301;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a0f20; --fg:#f6e9f3; --muted:#c0a6bd; --panel:#26172d; --line:#43294a;
+  --accent:#ff7eb6; --on-accent:#3a0720; --ok:#5fd4a0; --bad:#ff8a80; --bar:#3ddbd0; --sun:#ffd34d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a0f20; --fg:#f6e9f3; --muted:#c0a6bd; --panel:#26172d; --line:#43294a;
+  --accent:#ff7eb6; --on-accent:#3a0720; --ok:#5fd4a0; --bad:#ff8a80; --bar:#3ddbd0; --sun:#ffd34d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45;
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.05;margin:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.hud{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.85rem}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.pill b{color:var(--accent)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:10px 4px;min-height:46px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.remind{border:2px solid var(--accent);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{font-family:var(--f-display);font-size:1.4rem;margin:0;text-wrap:balance}
+.panel p{margin:0;font-size:1.08rem}
+.panel ul,.panel ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:6px;font-size:1.08rem}
+.ex{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dot{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.btn{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:12px;min-height:48px;cursor:pointer;text-align:left}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent);text-align:center}
+.btn.right{border-color:var(--ok);color:var(--ok);opacity:1}
+.btn.wrong{border-color:var(--bad);color:var(--bad);opacity:1}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav .btn{flex:1 1 140px;text-align:center}
+.opts{display:flex;flex-direction:column;gap:8px}
+.msg{border-radius:10px;padding:10px 12px;font-weight:700}
+.msg.ok{background:color-mix(in srgb,var(--ok) 18%,var(--panel));color:var(--ok)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 18%,var(--panel));color:var(--bad)}
+.why{color:var(--fg);font-weight:400}
+.chk{border:2px solid var(--accent);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+table.tbl{width:100%;border-collapse:collapse;font-size:1.05rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.tbl th{background:var(--bg)}
+.scroll{overflow-x:auto}
+.chart{width:100%;max-width:460px;margin:0 auto;display:block}
+.chart text{fill:var(--fg);font-family:var(--f-mono);font-size:11px}
+.chart .ax{stroke:var(--fg);stroke-width:1.5}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:var(--bar)}
+.chart .ln{stroke:var(--accent);stroke-width:2.5;fill:none}
+.chart .pt{fill:var(--accent)}
+.vid{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.vid a{display:block;border:2px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);text-decoration:none;background:var(--bg);font-weight:700}
+.vid a:hover,.vid a:focus-visible{border-color:var(--accent);outline:none}
+.vid small{display:block;color:var(--muted);font-weight:400}
+input[type=text]{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+.final{text-align:center;align-items:center}
+.big{font-family:var(--f-display);font-weight:800;font-size:3rem;color:var(--accent);line-height:1}
+.note{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.chan{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.pill.bump{animation:bump .4s}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;width:10px;height:14px;border-radius:2px;animation:fall var(--t,1s) cubic-bezier(.2,.7,.4,1) forwards}
+.enter{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.chart .bar{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*110ms)}
+.chart .vl{animation:fade .5s both;animation-delay:calc(var(--i,0)*110ms + 500ms)}
+.chart .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease-out .2s forwards}
+.chart .pt{animation:pop .4s both;animation-delay:calc(var(--i,0)*200ms + 300ms);transform-box:fill-box;transform-origin:center}
+.btn{transition:transform .12s,border-color .12s,background .12s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.right{animation:pop .45s}
+.btn.wrong{animation:shake .4s}
+.msg{animation:rise .35s both}
+.tab{transition:background .2s,color .2s,border-color .2s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes bump{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.chart .ln{stroke-dashoffset:0}}
+</style>
+
+</head>
+<body>
+<div id="fx" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Detetive dos Dados</h1>
+      <p class="sub">Matemática, 8º ano. Gráficos, tabelas, moda e média.</p>
+    </div>
+    <div class="hud" aria-live="polite">
+      <span class="pill">Rodada <b id="hRnd">1</b>/10</span>
+      <span class="pill" id="pPts">Acertos <b id="hPts">0</b></span><span class="pill">Sequência <b id="hStr">0</b></span>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tabL" role="tab" aria-selected="true">1. Aula</button>
+    <button class="tab" id="tabP" role="tab" aria-selected="false">2. Jogo</button>
+    <button class="tab" id="tabT" role="tab" aria-selected="false">3. Tarefa</button>
+  </div>
+  <div class="remind" role="note">Lembrete: faça a atividade da <b>Matific</b> (Relacione dados e gráficos) e lance a tarefa na <b>Sala do Futuro</b>. A nota vale pela resposta lá, não pelo jogo.</div>
+
+  <section id="lesson" class="panel" aria-live="polite">
+    <div class="dot" id="sDot"></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="nav">
+      <button class="btn" id="sPrev">Voltar</button>
+      <button class="btn go" id="sNext">Próximo</button>
+    </div>
+  </section>
+
+  <section id="play" class="panel" hidden>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+    <div class="dot" id="rnd"></div>
+    <h2 id="ask"></h2>
+    <div id="viz"></div>
+    <div class="opts" id="opts"></div>
+    <div id="result" hidden></div>
+    <button class="btn go" id="nextR" hidden>Próxima</button>
+    <p class="note">Depois do jogo: faça a Matific e lance a tarefa na Sala do Futuro.</p>
+  </section>
+
+  <section id="end" class="panel final" hidden>
+    <h2>Caso encerrado!</h2>
+    <div class="big"><span id="endPts">0</span>/10</div>
+    <div id="endMsg"></div>
+    <div id="endChk" class="chan"></div>
+    <div style="width:100%;max-width:360px;text-align:left">
+      <label for="nome" style="font-weight:700">Seu nome</label>
+      <input type="text" id="nome" autocomplete="name" placeholder="Nome e turma">
+    </div>
+    <button class="btn go" id="copy" style="width:100%;max-width:360px">Copiar resultado</button>
+    <div id="copyMsg" class="chan" aria-live="polite"></div>
+    <div class="ex" style="text-align:left"><b>Não esqueça:</b> faça a atividade <b>Relacione dados e gráficos</b> na <b>Matific</b> e lance a sua resposta da tarefa na <b>Sala do Futuro</b>. É ela que vale nota.</div>
+    <button class="btn" id="again" style="width:100%;max-width:360px;text-align:center">Jogar de novo</button>
+  </section>
+
+  <section id="task" class="panel" hidden>
+    <h2>Tarefa e apoio</h2>
+    <div class="ex"><b>1. Matific:</b> faça seu login e pratique a atividade <b>RELACIONE DADOS E GRÁFICOS</b>. Pode repetir quantas vezes precisar. Em caso de dúvida, consulte o caderno ou chame o professor.</div>
+    <div class="ex"><b>2. Caderno:</b> resolva no caderno uma das atividades indicadas para esta aula. Organize o raciocínio passo a passo.</div>
+    <div class="ex"><b>3. Sala do Futuro:</b> lance a sua resposta da tarefa. <b>É ela que vale nota.</b></div>
+    <h2>Vídeos de apoio</h2>
+    <p>Os botões abrem a busca no YouTube já com o tema. Escolha um vídeo curto.</p>
+    <ul class="vid">
+      <li><a href="https://www.youtube.com/results?search_query=moda+m%C3%A9dia+e+mediana+8%C2%BA+ano" target="_blank" rel="noopener">Moda e média, 8º ano<small>O que é e como calcular</small></a></li>
+      <li><a href="https://www.youtube.com/results?search_query=leitura+e+interpreta%C3%A7%C3%A3o+de+gr%C3%A1ficos+e+tabelas+8%C2%BA+ano" target="_blank" rel="noopener">Ler gráficos e tabelas<small>Como interpretar os dados</small></a></li>
+      <li><a href="https://www.youtube.com/results?search_query=qual+gr%C3%A1fico+usar+barras+linhas+setores" target="_blank" rel="noopener">Qual gráfico usar<small>Barras, linhas e setores</small></a></li>
+    </ul>
+    <p class="note">Vídeos de terceiros. Precisa de internet.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return o}
+  function sum(a){return a.reduce(function(s,x){return s+x},0)}
+
+  /* ---------- desenhos ---------- */
+  function barChart(cats,vals,showVals){
+    var W=360,H=220,L=34,B=40,T=14,max=Math.max.apply(null,vals),top=Math.ceil((max+1)/5)*5,n=cats.length,bw=(W-L-10)/n;
+    var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico de barras">';
+    for(var v=0;v<=top;v+=5){var y=H-B-(H-B-T)*v/top;s+='<line class="gl" x1="'+L+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+v+'</text>'}
+    s+='<line class="ax" x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(H-B)+'"/><line class="ax" x1="'+L+'" x2="'+(W-6)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>';
+    cats.forEach(function(c,i){
+      var h=(H-B-T)*vals[i]/top,x=L+i*bw+bw*0.18,w=bw*0.64,y=H-B-h;
+      s+='<rect class="bar" style="--i:'+i+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3"/>';
+      if(showVals)s+='<text class="vl" style="--i:'+i+'" x="'+(x+w/2)+'" y="'+(y-4)+'" text-anchor="middle" font-weight="700">'+vals[i]+'</text>';
+      s+='<text x="'+(x+w/2)+'" y="'+(H-B+16)+'" text-anchor="middle">'+c+'</text>';
+    });
+    return s+'</svg>';
+  }
+  function table(head,rows){
+    var h='<div class="scroll"><table class="tbl"><tr>'+head.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr>";
+    rows.forEach(function(r){h+="<tr>"+r.map(function(x){return"<td>"+x+"</td>"}).join("")+"</tr>"});
+    return h+"</table></div>";
+  }
+  function lineChart(){
+    var W=360,H=200,L=34,B=34,T=12,pts=[14,17,22,25,21,16],lab=["6h","9h","12h","15h","18h","21h"],top=30,step=(W-L-16)/(pts.length-1);
+    var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico de linhas da temperatura">';
+    [0,10,20,30].forEach(function(v){var y=H-B-(H-B-T)*v/top;s+='<line class="gl" x1="'+L+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+v+'</text>'});
+    s+='<line class="ax" x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(H-B)+'"/><line class="ax" x1="'+L+'" x2="'+(W-6)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>';
+    var d="";pts.forEach(function(v,i){var x=L+8+i*step,y=H-B-(H-B-T)*v/top;d+=(i?"L":"M")+x+" "+y+" "});
+    s+='<path class="ln" pathLength="1" d="'+d+'"/>';
+    pts.forEach(function(v,i){var x=L+8+i*step,y=H-B-(H-B-T)*v/top;s+='<circle class="pt" style="--i:'+i+'" cx="'+x+'" cy="'+y+'" r="4"/><text x="'+x+'" y="'+(H-B+16)+'" text-anchor="middle">'+lab[i]+'</text>'});
+    return s+'</svg>';
+  }
+  function exTable(){return table(["Esporte","Alunos"],[["Futebol","9"],["Vôlei","6"],["Basquete","4"],["Skate","7"]])}
+
+  /* ---------- AULA ---------- */
+  var SL=[
+    {t:"Dados estão em todo lugar",h:"<p>Placar de jogo, votação, notas, tempo de uso do celular: tudo isso são <b>dados</b>.</p><p>Para entender os dados, a gente organiza em <b>tabelas</b> e <b>gráficos</b>. São duas formas de mostrar a mesma informação.</p><div class=\"ex\"><b>Exemplo:</b> a turma votou no esporte favorito. Veja a tabela e depois o gráfico.</div>"+exTable()+barChart(["Futebol","Vôlei","Basquete","Skate"],[9,6,4,7],true)},
+    {t:"Como ler uma tabela",h:"<ul><li><b>Variável</b> é o que está sendo pesquisado. Aqui: o esporte favorito.</li><li><b>Frequência</b> é quantas vezes cada resposta apareceu. Aqui: o número de alunos.</li><li>Cada linha conta uma parte da pesquisa.</li></ul>"+exTable()+"<div class=\"ex\"><b>Leia assim:</b> 9 alunos escolheram futebol. Somando tudo: 9 + 6 + 4 + 7 = 26 alunos na pesquisa.</div>"},
+    {t:"Como ler um gráfico de barras",h:"<ul><li>Embaixo ficam as <b>categorias</b> (os esportes).</li><li>Na lateral ficam os <b>valores</b> (quantos alunos).</li><li>Quanto <b>mais alta</b> a barra, <b>maior</b> o valor.</li></ul>"+barChart(["Futebol","Vôlei","Basquete","Skate"],[9,6,4,7],true)+"<div class=\"ex\">A barra mais alta é a do futebol. Ele foi o esporte <b>mais escolhido</b>.</div>"},
+    {t:"Moda: o que mais aparece",h:"<p><b>Moda</b> é o valor que <b>mais se repete</b> em um conjunto de dados.</p><div class=\"ex\"><b>Exemplo:</b> notas 7, 8, 8, 9, 8, 6.<br>O 8 aparece 3 vezes. Então a moda é <b>8</b>.</div><div class=\"ex\"><b>No dia a dia:</b> a loja de sapatos olha a moda para saber qual número de tênis mais vende e comprar mais desse tamanho.</div>",
+     q:{q:"Nas idades 12, 13, 13, 14, 13, 15, qual é a moda?",o:["13, porque aparece mais vezes","15, porque é o maior","12, porque é o primeiro"],a:0}},
+    {t:"Média: dividir por igual",h:"<p><b>Média</b> é o valor que a turma teria se todos ficassem com a mesma quantidade.</p><div class=\"ex\"><b>Como calcular:</b><ol><li>Some todos os valores.</li><li>Divida pela quantidade de valores.</li></ol></div><div class=\"ex\"><b>Exemplo:</b> notas 6, 8, 7, 7.<br>Soma: 6 + 8 + 7 + 7 = 28. Quantidade: 4.<br>Média: 28 ÷ 4 = <b>7</b>.</div>",
+     q:{q:"Qual é a média de 4, 6 e 8?",o:["6, pois 18 ÷ 3 = 6","8, pois é o maior","18, pois é a soma"],a:0}},
+    {t:"Qual gráfico usar?",h:"<p>Cada gráfico serve melhor para um tipo de informação:</p><table class=\"tbl\"><tr><th>Gráfico</th><th>Use para</th></tr><tr><td>Barras</td><td>Comparar categorias</td></tr><tr><td>Linhas</td><td>Ver mudança ao longo do tempo</td></tr><tr><td>Setores (pizza)</td><td>Mostrar partes de um todo (100%)</td></tr></table><div class=\"ex\"><b>Exemplo de linha:</b> a temperatura durante o dia.</div>"+lineChart(),
+     q:{q:"Para mostrar como o peso de um bebê muda mês a mês, o melhor é:",o:["Gráfico de linhas","Gráfico de setores","Gráfico de barras"],a:0}},
+    {t:"Agora é com você",h:"<p>No jogo são <b>10 rodadas</b> de detetive:</p><ol><li>Rodadas 1 a 3: ler gráfico de barras e tabela.</li><li>Rodadas 4 e 5: achar a moda.</li><li>Rodadas 6 a 8: calcular a média.</li><li>Rodadas 9 e 10: escolher o gráfico certo.</li></ol><div class=\"ex\">Se errar, o jogo mostra a resposta certa e explica a conta. Depois do jogo, vá para a aba 3 e faça a Matific.</div><div class=\"ex\"><b>Lembrete:</b> a atividade da Matific e a tarefa na Sala do Futuro valem para a sua nota.</div>"}
+  ];
+  var si=0,ans={};
+  var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function replay(el){el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter")}
+  function bump(id){var e=$(id);e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}
+  function confetti(n){
+    if(REDUCE)return;
+    var fx=$("fx"),cols=["var(--accent)","var(--bar)","var(--sun)"];
+    for(var i=0;i<(n||24);i++){
+      var p=document.createElement("span");
+      p.style.left=(35+Math.random()*30)+"%";p.style.top="38%";p.style.background=cols[i%3];
+      p.style.setProperty("--dx",(Math.random()*360-180)+"px");
+      p.style.setProperty("--dy",(120+Math.random()*260)+"px");
+      p.style.setProperty("--r",(Math.random()*720-360)+"deg");
+      p.style.setProperty("--t",(0.9+Math.random()*0.7)+"s");
+      fx.appendChild(p);
+      (function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},1800)})(p);
+    }
+  }
+  function chkScore(){var n=0;Object.keys(ans).forEach(function(k){if(ans[k])n++});return n}
+  function renderQ(s){
+    var nx=$("sNext");nx.disabled=false;
+    if(!s.q)return;
+    var box=document.createElement("div");box.className="chk";
+    var h=document.createElement("b");h.textContent="Check rápido: "+s.q.q;box.appendChild(h);
+    var done=ans.hasOwnProperty(si);
+    s.q.o.forEach(function(t,i){
+      var b=document.createElement("button");b.className="btn";b.textContent=t;
+      if(done){b.disabled=true;if(i===s.q.a)b.classList.add("right")}
+      b.onclick=function(){
+        if(ans.hasOwnProperty(si))return;
+        ans[si]=(i===s.q.a);
+        var bs=box.querySelectorAll("button");bs.forEach(function(x){x.disabled=true});
+        bs[s.q.a].classList.add("right");if(i!==s.q.a)b.classList.add("wrong");
+        var f=document.createElement("div");f.className="msg "+(i===s.q.a?"ok":"bad");
+        f.textContent=i===s.q.a?"Certo!":"Quase. O certo está em verde.";box.appendChild(f);nx.disabled=false;if(i===s.q.a)confetti(14);
+      };
+      box.appendChild(b);
+    });
+    $("sBody").appendChild(box);
+    if(!done)nx.disabled=true;
+  }
+  function renderSlide(){
+    var s=SL[si];
+    $("sDot").textContent="Passo "+(si+1)+" de "+SL.length;
+    $("sTitle").textContent=s.t;$("sBody").innerHTML=s.h;
+    $("sPrev").disabled=si===0;
+    $("sNext").textContent=si===SL.length-1?"Começar o jogo":"Próximo";
+    renderQ(s);replay($("lesson"));
+    if(si===SL.length-1){var r=document.createElement("div");r.className="ex";r.innerHTML="<b>Seu check rápido:</b> "+chkScore()+" de 3 acertos.";$("sBody").appendChild(r)}
+  }
+
+  /* ---------- JOGO ---------- */
+  var THEMES=[
+    {t:"Esporte favorito da turma",c:["Futebol","Vôlei","Basquete","Skate","Natação"],u:"alunos"},
+    {t:"Fruta preferida da turma",c:["Banana","Maçã","Uva","Manga","Laranja"],u:"alunos"},
+    {t:"Meio de transporte até a escola",c:["A pé","Ônibus","Bicicleta","Metrô","Carro"],u:"alunos"},
+    {t:"Gênero de filme preferido",c:["Ação","Comédia","Terror","Animação","Aventura"],u:"alunos"}
+  ];
+  var SCEN=[
+    {s:"Comparar quantos alunos escolheram cada esporte",a:"Gráfico de barras",w:"Para comparar categorias, use barras."},
+    {s:"Mostrar como a temperatura mudou ao longo do dia",a:"Gráfico de linhas",w:"Mudança ao longo do tempo pede linhas."},
+    {s:"Mostrar que parte (em %) do salário vai para cada despesa",a:"Gráfico de setores",w:"Partes de um todo (100%) pedem setores, a pizza."},
+    {s:"Acompanhar a altura de uma criança a cada ano",a:"Gráfico de linhas",w:"Acompanhar no tempo pede linhas."},
+    {s:"Comparar a altura de 5 amigos",a:"Gráfico de barras",w:"Comparar valores de categorias pede barras."},
+    {s:"Ver qual fatia de 100% dos votos cada candidato teve",a:"Gráfico de setores",w:"Fatias de um total de 100% pedem setores."}
+  ];
+  var G={r:0,score:0,streak:0,q:null,locked:true,done:false,used:{}};
+  function numOpts(ans,min){
+    var set=[ans],d=[1,-1,2,-2,3];
+    shuffle(d).forEach(function(x){if(set.length<3&&ans+x>=(min||0)&&set.indexOf(ans+x)<0)set.push(ans+x)});
+    return set;
+  }
+  function pickTheme(){var T=THEMES[rnd(THEMES.length)],cs=shuffle(T.c).slice(0,4),vals=[],used={};
+    while(vals.length<4){var v=3+rnd(13);if(!used[v]){used[v]=1;vals.push(v)}}return {T:T,cs:cs,vals:vals}}
+
+  function makeRound(r){
+    var o;
+    if(r<=1){ /* ler barra (0,1) */
+      var d=pickTheme(),i=rnd(4);
+      if(r===0){o={ask:d.T.t+": quantos "+d.T.u+" escolheram "+d.cs[i]+"?",viz:barChart(d.cs,d.vals,true),opts:numOpts(d.vals[i],1),ans:d.vals[i],why:"Olhe a barra de "+d.cs[i]+": o número em cima dela é "+d.vals[i]+"."}}
+      else{var mi=d.vals.indexOf(Math.max.apply(null,d.vals));o={ask:d.T.t+": qual categoria foi a mais escolhida?",viz:barChart(d.cs,d.vals,true),opts:shuffle(d.cs).slice(0,3).filter(function(x){return x!==d.cs[mi]}).slice(0,2).concat([d.cs[mi]]),ans:d.cs[mi],why:"A barra mais alta é a de "+d.cs[mi]+" ("+d.vals[mi]+")."}}
+    }else if(r===2){
+      var d2=pickTheme(),tot=sum(d2.vals);
+      o={ask:d2.T.t+": quantos "+d2.T.u+" responderam a pesquisa no total?",viz:table([d2.T.t,"Frequência"],d2.cs.map(function(c,k){return[c,d2.vals[k]]})),opts:numOpts(tot,1),ans:tot,why:"Some todas as frequências: "+d2.vals.join(" + ")+" = "+tot+"."}
+    }else if(r===3){
+      var m=4+rnd(6),other=[];while(other.length<4){var x=3+rnd(8);if(x!==m&&other.indexOf(x)<0)other.push(x)}
+      var arr=shuffle(other.concat([m,m,m])),opts=uniq([m].concat(shuffle(uniq(other)).slice(0,2)));
+      o={ask:"Notas de 7 alunos: "+arr.join(", ")+". Qual é a moda?",viz:"",opts:opts,ans:m,why:"O "+m+" aparece 3 vezes, mais que qualquer outro. Por isso a moda é "+m+"."}
+    }else if(r===4){
+      var sizes=[34,35,36,37,38],f=shuffle([2,3,5,7,4]).slice(0,5),mx=f.indexOf(Math.max.apply(null,f)),ansv=sizes[mx];
+      o={ask:"A loja vendeu tênis de vários números. Qual é a moda dos números vendidos?",viz:table(["Número do tênis","Pares vendidos"],sizes.map(function(s,k){return[s,f[k]]})),opts:shuffle(sizes.filter(function(s){return s!==ansv})).slice(0,2).concat([ansv]),ans:ansv,why:"A moda é o valor que mais aparece. O número "+ansv+" vendeu "+f[mx]+" pares, o maior. Atenção: a moda é o número do tênis, não a quantidade."}
+    }else if(r<=7){
+      if(r<=6){
+        var n=r===5?4:5,mean=5+rnd(5),a=[];
+        for(var k=0;k<n-1;k++)a.push(mean+rnd(5)-2);
+        var last=mean*n-sum(a);if(last<0||last>10){a=[];for(k=0;k<n-1;k++)a.push(mean);last=mean}
+        var all=shuffle(a.concat([last]));
+        o={ask:"Notas em "+n+" provas: "+all.join(", ")+". Qual é a média?",viz:"",opts:numOpts(mean,1),ans:mean,why:"Soma: "+all.join(" + ")+" = "+(mean*n)+". Divida por "+n+": "+(mean*n)+" ÷ "+n+" = "+mean+"."}
+      }else{
+        var m2=6+rnd(3),p=[m2-1,m2+1,m2-2],miss=m2*4-sum(p);
+        o={ask:"A média de 4 notas é "+m2+". Três delas são "+p.join(", ")+". Qual é a quarta nota?",viz:"",opts:numOpts(miss,0),ans:miss,why:"Soma total = média × quantidade = "+m2+" × 4 = "+(m2*4)+". As três somam "+sum(p)+". Falta "+(m2*4)+" − "+sum(p)+" = "+miss+"."}
+      }
+    }else{
+      var c;do{c=rnd(SCEN.length)}while(G.used[c]);
+      G.used[c]=1;var S=SCEN[c];
+      o={ask:"Qual gráfico é o melhor para: "+S.s+"?",viz:"",opts:["Gráfico de barras","Gráfico de linhas","Gráfico de setores"],ans:S.a,why:S.w}
+    }
+    o.opts=shuffle(uniq(o.opts));
+    return o;
+  }
+  function newRound(){
+    G.q=makeRound(G.r);G.locked=false;
+    $("hRnd").textContent=G.r+1;$("hPts").textContent=G.score;$("hStr").textContent=G.streak;
+    $("progBar").style.width=(G.r*10)+"%";replay($("play"));
+    $("rnd").textContent="Rodada "+(G.r+1)+" de 10";
+    $("ask").textContent=G.q.ask;$("viz").innerHTML=G.q.viz;
+    $("result").hidden=true;$("nextR").hidden=true;
+    var box=$("opts");box.innerHTML="";
+    G.q.opts.forEach(function(v){
+      var b=document.createElement("button");b.className="btn";b.textContent=v;
+      b.onclick=function(){answer(v,b)};box.appendChild(b);
+    });
+  }
+  function answer(v,btn){
+    if(G.locked)return;G.locked=true;
+    var ok=(v===G.q.ans),bs=$("opts").querySelectorAll("button");
+    bs.forEach(function(b){b.disabled=true;if(b.textContent==String(G.q.ans))b.classList.add("right")});
+    if(ok){G.score++;G.streak++;confetti(22);bump("pPts")}else{G.streak=0;btn.classList.add("wrong")}
+    var r=$("result");r.hidden=false;r.className="msg "+(ok?"ok":"bad");
+    r.innerHTML=(ok?"Acertou! ":"Quase! A resposta certa é "+G.q.ans+". ")+'<span class="why">'+G.q.why+"</span>";
+    $("hPts").textContent=G.score;$("hStr").textContent=G.streak;
+    $("progBar").style.width=((G.r+1)*10)+"%";
+    if(ok&&G.streak>=3)r.innerHTML+=" Sequência de "+G.streak+" acertos!";
+    var nb=$("nextR");nb.hidden=false;nb.textContent=G.r<9?"Próxima":"Ver resultado";nb.focus();
+  }
+  function next(){
+    if(G.r<9){G.r++;newRound()}
+    else{
+      G.done=true;$("play").hidden=true;$("end").hidden=false;
+      $("endPts").textContent=G.score;
+      $("endMsg").textContent=G.score>=9?"Detetive nota 10!":G.score>=6?"Muito bem! Você já entende bem os dados.":"Bom começo. Jogue de novo e revise a aula.";
+      $("endChk").textContent="Check rápido da aula: "+chkScore()+" de 3.";
+      replay($("end"));if(G.score>=6)confetti(60);
+      window.scrollTo(0,0);
+    }
+  }
+  function restart(){G.r=0;G.score=0;G.streak=0;G.done=false;G.used={};$("end").hidden=true;$("play").hidden=false;$("copyMsg").textContent="";newRound()}
+
+  function showTab(t){
+    var L=t==="lesson",P=t==="play",T=t==="task";
+    $("lesson").hidden=!L;$("task").hidden=!T;
+    $("play").hidden=!P||G.done;$("end").hidden=!P||!G.done;
+    $("tabL").setAttribute("aria-selected",L);$("tabP").setAttribute("aria-selected",P);$("tabT").setAttribute("aria-selected",T);
+    window.scrollTo(0,0);
+  }
+  $("tabL").addEventListener("click",function(){showTab("lesson")});
+  $("tabP").addEventListener("click",function(){showTab("play")});
+  $("tabT").addEventListener("click",function(){showTab("task")});
+  $("sPrev").addEventListener("click",function(){if(si>0){si--;renderSlide()}});
+  $("sNext").addEventListener("click",function(){if(si<SL.length-1){si++;renderSlide();window.scrollTo(0,0)}else showTab("play")});
+  $("nextR").addEventListener("click",next);
+  $("again").addEventListener("click",restart);
+  $("copy").addEventListener("click",function(){
+    var nome=$("nome").value.trim()||"Aluno(a)";
+    var t=nome+" - Detetive dos Dados: "+G.score+"/10 no jogo e "+chkScore()+"/3 no check rápido da aula.";
+    var done=function(m){$("copyMsg").textContent=m};
+    try{navigator.clipboard.writeText(t).then(function(){done("Copiado. Envie ao professor.")},function(){done(t)})}catch(e){done(t)}
+  });
+  renderSlide();newRound();showTab("lesson");
+})();
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conduza o Torpedo</title>
+<style>:root{color-scheme:light dark}body{margin:0}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: tabuleiro 5x5 estilo radar à esquerda, painel de comandos à direita; empilha no celular */
+:root{
+  --bg:#eef4f0; --fg:#14231c; --muted:#4f6559; --panel:#ffffff; --line:#cddbd2;
+  --accent:#6b2c91; --on-accent:#ffffff; --ok:#17794f; --bad:#b3261e;
+  --board:#0f2a22; --cell:#173a2e; --grid:#2c5a49; --led:#ff4d5e; --target:#ffd166; --rock:#050d0a; --axis:#9fc7b5;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1612; --fg:#e6f0ea; --muted:#9db3a6; --panel:#15221b; --line:#2a3d33;
+  --accent:#c58bf0; --on-accent:#1a0a26; --ok:#5fd4a0; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1612; --fg:#e6f0ea; --muted:#9db3a6; --panel:#15221b; --line:#2a3d33;
+  --accent:#c58bf0; --on-accent:#1a0a26; --ok:#5fd4a0; --bad:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45;
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.05;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.hud{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.85rem}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.pill b{color:var(--accent)}
+.game{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:760px){.game{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
+.boardbox{display:flex;flex-direction:column;gap:10px}
+.board{background:var(--board);border-radius:14px;padding:10px;width:100%;max-width:440px;margin:0 auto;
+  display:grid;grid-template-columns:1.4rem repeat(5,1fr);grid-template-rows:1.4rem repeat(5,1fr);gap:4px;aspect-ratio:1/1}
+.ax{color:var(--axis);font-family:var(--f-mono);font-size:.78rem;display:flex;align-items:center;justify-content:center}
+.cell{background:var(--cell);border-radius:6px;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.cell.trail::after{content:"";position:absolute;width:22%;aspect-ratio:1;border-radius:50%;background:var(--grid)}
+.cell.rock{background:var(--rock);box-shadow:inset 0 0 0 2px var(--grid)}
+.cell.rock::before{content:"";width:46%;height:46%;border:2px solid var(--grid);transform:rotate(45deg)}
+.cell.target::before{content:"";width:58%;aspect-ratio:1;border-radius:50%;border:3px dashed var(--target)}
+.cell.target::after{content:"";position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:var(--target)}
+.led{width:52%;aspect-ratio:1;border-radius:50%;background:var(--led);box-shadow:0 0 14px 4px color-mix(in srgb,var(--led) 70%,transparent);position:relative;z-index:2;transition:transform .15s}
+.cell.boom .led{transform:scale(1.5);background:var(--bad)}
+.cell.win .led{background:var(--target);box-shadow:0 0 18px 6px color-mix(in srgb,var(--target) 70%,transparent)}
+.readout{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--f-mono);font-size:1.05rem;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}
+.readout span b{color:var(--accent);font-size:1.25rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+h2{font-family:var(--f-display);font-size:1.15rem;margin:0}
+.mission{margin:0;color:var(--muted)}
+.dpad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.btn{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:12px 6px;min-height:48px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .btn{flex:1 1 120px}
+.list{display:flex;flex-wrap:wrap;gap:6px;min-height:46px;padding:8px;border:2px dashed var(--line);border-radius:10px}
+.chip{font-family:var(--f-mono);font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:flex;gap:6px}
+.chip i{font-style:normal;color:var(--muted)}
+.chip.now{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--bg))}
+.empty{color:var(--muted);font-size:.9rem;align-self:center}
+.chan{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.chan b{color:var(--fg)}
+.log{font-family:var(--f-mono);font-size:.82rem;min-height:4.6em;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.log div:last-child{color:var(--fg)}
+.msg{border-radius:10px;padding:10px 12px;font-weight:700}
+.msg.ok{background:color-mix(in srgb,var(--ok) 18%,var(--panel));color:var(--ok)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 18%,var(--panel));color:var(--bad)}
+.quiz{display:flex;flex-direction:column;gap:8px}
+.quiz .btn{text-align:left}
+.quiz .btn.right{border-color:var(--ok);color:var(--ok)}
+.quiz .btn.wrong{border-color:var(--bad);color:var(--bad)}
+input[type=text]{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+.final{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.big{font-family:var(--f-display);font-weight:800;font-size:3rem;color:var(--accent);line-height:1}
+.note{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.cell.tap{border:0;cursor:pointer;padding:0;font:inherit}
+.cell.tap:hover{outline:2px solid var(--axis)}
+.cell.tap:focus-visible{outline:3px solid var(--target)}
+.cell.ok{background:color-mix(in srgb,var(--ok) 55%,var(--cell))}
+.cell.no{background:color-mix(in srgb,var(--bad) 55%,var(--cell))}
+.cell.from::after{content:"";position:absolute;width:30%;aspect-ratio:1;border-radius:50%;border:2px dashed var(--axis)}
+.remind{border:2px solid var(--accent);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-weight:700}
+.vid{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.vid a{display:block;border:2px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);text-decoration:none;background:var(--bg)}
+.vid a:hover,.vid a:focus-visible{border-color:var(--accent);outline:none}
+.vid small{display:block;color:var(--muted);font-weight:400}
+.chk{border:2px solid var(--accent);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chk .btn{text-align:left}
+.chk .btn.right{border-color:var(--ok);color:var(--ok)}
+.chk .btn.wrong{border-color:var(--bad);color:var(--bad)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:10px;min-height:46px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lesson{max-width:720px;width:100%;margin:0 auto}
+.lesson h2{font-size:1.5rem;text-wrap:balance}
+.lesson p,.lesson li{font-size:1.1rem}
+.lesson ul,.lesson ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:6px}
+.lesson p{margin:0}
+.ex{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:1.05rem}
+.ex ol,.ex ul{margin-top:6px}
+.dot{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.nav{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.nav .btn{flex:1 1 140px}
+.tbl{width:100%;border-collapse:collapse;font-size:1rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.tbl th{background:var(--bg)}
+.tbl td:last-child{font-family:var(--f-mono)}
+.idx{display:flex;gap:8px;flex-wrap:wrap}
+.idx div{border:2px solid var(--line);border-radius:10px;padding:6px 12px;text-align:center;font-family:var(--f-mono);background:var(--bg)}
+.idx small{display:block;color:var(--muted)}
+.how{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.how summary{font-weight:700;cursor:pointer}
+.how ol{margin:8px 0 0;padding-left:1.2rem;display:flex;flex-direction:column;gap:4px;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Conduza o Torpedo</h1>
+      <p class="sub">Robótica, 1º ano EM. Plano cartesiano e coordenadas X e Y no micro:bit.</p>
+    </div>
+    <div class="hud" aria-live="polite">
+      <span class="pill">Rodada <b id="hLvl">1</b>/10</span>
+      <span class="pill">Acertos <b id="hPts">0</b></span><span class="pill">Sequência <b id="hStr">0</b></span>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tabL" role="tab" aria-selected="true">1. Aula</button>
+    <button class="tab" id="tabP" role="tab" aria-selected="false">2. Jogo</button>
+    <button class="tab" id="tabV" role="tab" aria-selected="false">3. Vídeos</button>
+  </div>
+  <div class="remind" role="note">Lembrete: a tarefa desta aula está na plataforma Sala do Futuro. A nota vale pela resposta lançada lá, não pelo jogo.</div>
+
+  <section id="lesson" class="panel lesson" aria-live="polite">
+    <div class="dot" id="sDot"></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="nav">
+      <button class="btn" id="sPrev">Voltar</button>
+      <button class="btn go" id="sNext">Próximo</button>
+    </div>
+  </section>
+
+  <section id="videos" class="panel lesson" hidden>
+    <h2>Vídeos e leituras de apoio</h2>
+    <p class="mission">Os links abaixo abrem a busca no YouTube já com o tema certo. Escolha um vídeo curto e confira se ele serve para a sua turma.</p>
+    <ul class="vid">
+      <li><a href="https://www.youtube.com/results?search_query=plano+cartesiano+para+iniciantes" target="_blank" rel="noopener">Plano cartesiano para iniciantes<small>Eixo X, eixo Y, origem e par ordenado</small></a></li>
+      <li><a href="https://www.youtube.com/results?search_query=plano+cartesiano+par+ordenado+como+localizar+pontos" target="_blank" rel="noopener">Como localizar pontos no plano<small>Ler e marcar (X, Y)</small></a></li>
+      <li><a href="https://www.youtube.com/results?search_query=micro%3Abit+matriz+de+led+coordenadas+x+y+makecode" target="_blank" rel="noopener">Matriz de LEDs do micro:bit e coordenadas<small>Plotar e apagar LED no MakeCode</small></a></li>
+      <li><a href="https://www.youtube.com/results?search_query=salto+de+frequ%C3%AAncia+como+funciona+r%C3%A1dio" target="_blank" rel="noopener">Salto de frequência no rádio<small>Para quem quiser ir além</small></a></li>
+    </ul>
+    <h2>Para ler</h2>
+    <ul class="vid">
+      <li><a href="https://www.preparaenem.com/matematica/plano-cartesiano.htm" target="_blank" rel="noopener">Plano cartesiano (Prepara ENEM)<small>Texto com exemplos</small></a></li>
+      <li><a href="https://makecode.microbit.org/courses/csintro/coordinates" target="_blank" rel="noopener">Coordinate grid and LEDs (MakeCode)<small>Em inglês, mostra a grade de LEDs do micro:bit</small></a></li>
+    </ul>
+    <p class="note">Vídeo de terceiros: assista antes de passar para a turma. Nos celulares dos alunos, precisa de internet.</p>
+  </section>
+
+  <main id="play" class="game" hidden>
+    <section class="boardbox" aria-label="Matriz de LEDs 5 por 5">
+      <div class="board" id="board"></div>
+      <div class="readout" aria-live="polite" id="tapInfo">Toque no quadradinho certo</div>
+    </section>
+    <section class="panel">
+      <div class="dot" id="rnd"></div>
+      <h2 id="ask" style="font-size:1.5rem;text-wrap:balance"></h2>
+      <p class="mission" id="hint"></p>
+      <div id="result" hidden></div>
+      <button class="btn go" id="nextR" hidden>Próxima</button>
+      <p class="note">A nota da aula vale pela resposta lançada na Sala do Futuro. O jogo é para treinar.</p>
+    </section>
+  </main>
+
+  <section id="end" class="panel final" hidden>
+    <h2 id="endT">Fim do jogo!</h2>
+    <div class="big"><span id="endPts">0</span>/10</div>
+    <div id="endMsg"></div>
+    <div id="endChk" class="chan"></div>
+    <div style="width:100%;max-width:360px;text-align:left">
+      <label for="nome" style="font-weight:700">Seu nome</label>
+      <input type="text" id="nome" autocomplete="name" placeholder="Nome e turma">
+    </div>
+    <button class="btn go" id="copy">Copiar resultado</button>
+    <div id="copyMsg" class="chan" aria-live="polite"></div>
+    <p class="note">Lembrete: lance a resposta da tarefa na Sala do Futuro. É ela que vale nota.</p>
+    <button class="btn" id="again">Jogar de novo</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  var N=5;
+  var $=function(i){return document.getElementById(i)};
+  var CMD={cima:[0,-1,"Y = Y - 1"],baixo:[0,1,"Y = Y + 1"],esquerda:[-1,0,"X = X - 1"],direita:[1,0,"X = X + 1"]};
+  var st={r:0,score:0,streak:0,locked:true,done:false,ans:null,led:null,type:"A"};
+  var cells={};
+  function rnd(n){return Math.floor(Math.random()*n)}
+
+  function buildBoard(){
+    var b=$("board");b.innerHTML="";b.appendChild(document.createElement("div"));
+    for(var x=0;x<N;x++){var h=document.createElement("div");h.className="ax";h.textContent=x;b.appendChild(h)}
+    for(var y=0;y<N;y++){
+      var a=document.createElement("div");a.className="ax";a.textContent=y;b.appendChild(a);
+      for(var x2=0;x2<N;x2++){
+        var c=document.createElement("button");c.className="cell tap";c.setAttribute("aria-label","X "+x2+", Y "+y);
+        c.dataset.x=x2;c.dataset.y=y;cells[x2+","+y]=c;
+        c.addEventListener("click",onTap);b.appendChild(c);
+      }
+    }
+  }
+  function clearBoard(){
+    Object.keys(cells).forEach(function(k){var c=cells[k];c.classList.remove("ok","no","from");c.innerHTML=""});
+  }
+  function led(p,cls){var d=document.createElement("div");d.className="led"+(cls?" "+cls:"");cells[p[0]+","+p[1]].appendChild(d)}
+
+  function newRound(){
+    clearBoard();st.locked=false;
+    $("result").hidden=true;$("nextR").hidden=true;
+    $("hLvl").textContent=st.r+1;$("hPts").textContent=st.score;$("hStr").textContent=st.streak;
+    $("rnd").textContent="Rodada "+(st.r+1)+" de 10";
+    $("tapInfo").textContent="Toque no quadradinho certo";
+    if(st.r<5){
+      st.type="A";st.ans=[rnd(N),rnd(N)];
+      $("ask").innerHTML="Toque em <b>X = "+st.ans[0]+"</b> e <b>Y = "+st.ans[1]+"</b>";
+      $("hint").textContent="X é a coluna (números em cima). Y é a linha (números na lateral). Comece sempre no zero.";
+    }else{
+      st.type="B";
+      var names=Object.keys(CMD),p,c,nx,ny;
+      do{p=[rnd(N),rnd(N)];c=names[rnd(4)];nx=p[0]+CMD[c][0];ny=p[1]+CMD[c][1]}while(nx<0||ny<0||nx>=N||ny>=N);
+      st.led=p;st.cmd=c;st.ans=[nx,ny];led(p);
+      $("ask").innerHTML="O LED está em <b>("+p[0]+", "+p[1]+")</b> e recebeu <b>"+c.toUpperCase()+"</b>. Para onde ele vai?";
+      $("hint").textContent="Dica: direita e esquerda mexem no X. Cima e baixo mexem no Y.";
+    }
+  }
+  function onTap(e){
+    if(st.locked)return;st.locked=true;
+    var x=+e.currentTarget.dataset.x,y=+e.currentTarget.dataset.y,ok=(x===st.ans[0]&&y===st.ans[1]);
+    $("tapInfo").innerHTML="Você tocou: X = <b>"+x+"</b>, Y = <b>"+y+"</b>";
+    var r=$("result");r.hidden=false;
+    if(ok){
+      st.score++;st.streak++;cells[x+","+y].classList.add("ok");
+      if(st.type==="B"){cells[st.led[0]+","+st.led[1]].innerHTML="";led(st.ans)}
+      r.className="msg ok";
+      r.textContent=st.type==="A"?"Acertou! Esse é o endereço ("+x+", "+y+").":"Acertou! "+CMD[st.cmd][2]+", então o LED vai para ("+x+", "+y+").";
+    }else{
+      st.streak=0;cells[x+","+y].classList.add("no");cells[st.ans[0]+","+st.ans[1]].classList.add("ok");
+      if(st.type==="B"){cells[st.led[0]+","+st.led[1]].classList.add("from")}
+      r.className="msg bad";
+      r.textContent=st.type==="A"?"Quase! O certo era X = "+st.ans[0]+", Y = "+st.ans[1]+" (marcado em verde).":"Quase! "+CMD[st.cmd][2]+": o LED vai para ("+st.ans[0]+", "+st.ans[1]+"), marcado em verde.";
+    }
+    $("hPts").textContent=st.score;$("hStr").textContent=st.streak;
+    var nb=$("nextR");nb.hidden=false;nb.textContent=st.r<9?"Próxima":"Ver resultado";nb.focus();
+  }
+  function next(){
+    if(st.r<9){st.r++;newRound()}
+    else{
+      st.done=true;$("play").hidden=true;$("end").hidden=false;
+      $("endPts").textContent=st.score;$("endChk").textContent="Check rápido da aula: "+chkScore()+" de 4.";
+      $("endMsg").textContent=st.score>=9?"Craque das coordenadas!":st.score>=6?"Muito bem! Já dominou o endereço dos LEDs.":"Bom começo. Jogue de novo e veja a aula se precisar.";
+      window.scrollTo(0,0);
+    }
+  }
+  function restart(){st.r=0;st.score=0;st.streak=0;st.done=false;$("end").hidden=true;$("play").hidden=false;$("copyMsg").textContent="";newRound()}
+  $("nextR").addEventListener("click",next);
+  $("again").addEventListener("click",restart);
+  $("copy").addEventListener("click",function(){
+    var nome=$("nome").value.trim()||"Aluno(a)";
+    var t=nome+" - Conduza o Torpedo: "+st.score+"/10 acertos no jogo e "+chkScore()+"/4 no check rápido da aula.";
+    var done=function(m){$("copyMsg").textContent=m};
+    try{navigator.clipboard.writeText(t).then(function(){done("Copiado. Mostre ao professor.")},function(){done(t)})}
+    catch(e){done(t)}
+  });
+  buildBoard();newRound();
+
+  /* ---------- AULA ---------- */
+  var SVG='<svg viewBox="0 0 270 205" role="img" aria-label="Plano cartesiano: eixo X deitado, eixo Y em pé, origem zero e o ponto 3 e 2" style="max-width:340px;width:100%;margin:0 auto;display:block;color:var(--fg);font-family:var(--f-mono);font-size:12px">'+
+   '<g stroke="currentColor" stroke-width="2" fill="none"><line x1="60" y1="170" x2="252" y2="170"/><line x1="60" y1="170" x2="60" y2="18"/></g>'+
+   '<g fill="currentColor"><polygon points="256,170 246,165 246,175"/><polygon points="60,14 55,24 65,24"/></g>'+
+   '<g stroke="currentColor" stroke-width="1.5"><line x1="100" y1="166" x2="100" y2="174"/><line x1="140" y1="166" x2="140" y2="174"/><line x1="180" y1="166" x2="180" y2="174"/><line x1="220" y1="166" x2="220" y2="174"/><line x1="56" y1="140" x2="64" y2="140"/><line x1="56" y1="110" x2="64" y2="110"/><line x1="56" y1="80" x2="64" y2="80"/><line x1="56" y1="50" x2="64" y2="50"/></g>'+
+   '<g fill="currentColor"><text x="97" y="188">1</text><text x="137" y="188">2</text><text x="177" y="188">3</text><text x="217" y="188">4</text><text x="42" y="144">1</text><text x="42" y="114">2</text><text x="42" y="84">3</text><text x="42" y="54">4</text><text x="46" y="188">0</text></g>'+
+   '<g stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"><line x1="180" y1="170" x2="180" y2="110"/><line x1="60" y1="110" x2="180" y2="110"/></g>'+
+   '<circle cx="180" cy="110" r="7" fill="var(--led)"/><text x="190" y="104" fill="var(--accent)" font-weight="700">(3, 2)</text>'+
+   '<text x="226" y="200" fill="currentColor" font-weight="700">eixo X</text><text x="68" y="24" fill="currentColor" font-weight="700">eixo Y</text></svg>';
+  var SL=[
+    {t:"Como dizer onde algo está?",
+     h:"<p>No cinema, você diz: <b>fileira 3, poltrona 5</b>. São <b>dois números</b> que apontam um único lugar.</p><div class=\"ex\"><b>Outros exemplos do dia a dia:</b><ul><li>Endereço: rua + número</li><li>Batalha Naval: letra + número</li><li>Estádio: setor + cadeira</li></ul></div><p>A matemática faz igual para qualquer ponto: usa <b>dois números</b>. Hoje vamos aprender como.</p>",
+     p:"Pergunte: \"Como eu explico para um colega onde fica o meu lugar nesta sala?\" Esperado: fileira e coluna. Isso já é a ideia do plano cartesiano."},
+    {t:"O que é o plano cartesiano?",
+     h:"<p><b>Plano cartesiano</b> é um \"mapa\" feito com <b>duas retas que se cruzam</b>. Ele serve para marcar e encontrar pontos.</p><p>Uma reta fica <b>deitada</b> e a outra fica <b>em pé</b>. Essas retas se chamam <b>eixos</b>.</p>"+SVG,
+     p:"Desenhe a cruz na lousa: uma reta deitada e uma em pé. Diga: \"cada reta é um eixo\". O nome vem de René Descartes, que teve a ideia de usar números para dizer onde um ponto está."},
+    {t:"Eixo X e eixo Y",
+     h:"<ul><li><b>Eixo X</b> é a reta <b>deitada</b>. O X mostra quanto você anda <b>para o lado</b>.</li><li><b>Eixo Y</b> é a reta <b>em pé</b>. O Y mostra quanto você <b>sobe ou desce</b>.</li></ul><div class=\"ex\"><b>Dica para lembrar:</b> o X vem antes do Y no alfabeto. Então <b>primeiro</b> você anda para o lado (X) e <b>depois</b> sobe ou desce (Y).</div>",
+     p:"Faça a turma repetir: \"primeiro X, depois Y\". Use o corpo: um passo para o lado, depois um passo para frente."},
+    {t:"Origem e o par (X, Y)",
+     h:"<p><b>Origem</b> é o ponto onde os eixos se cruzam. É o ponto de partida, o <b>zero</b>: (0, 0).</p><p><b>Par (X, Y)</b> são dois números entre parênteses que dizem onde o ponto está. Primeiro o X, depois o Y.</p><div class=\"ex\"><b>Exemplo: (3, 2)</b><br>Saia da origem, ande <b>3</b> para o lado e depois <b>2</b> para cima. Olhe o ponto vermelho na tela 2.</div><p><b>Cuidado:</b> (3, 2) e (2, 3) são lugares diferentes. A ordem importa!</p>",
+     p:"Volte para o desenho da tela 2 e peça para um aluno dizer como chegar em (3, 2). Depois pergunte onde fica (2, 3)."},
+    {t:"Treine: toque e veja o endereço",d:"tap",
+     h:"<p>A grade abaixo é um plano cartesiano pequeno. <b>Toque num quadradinho</b> e veja qual é o X e o Y dele.</p><div id=\"demo\"></div>",
+     p:"Chame 3 ou 4 alunos para tocar na TV. Peça que adivinhem o X e o Y antes de tocar."},
+    {t:"O micro:bit tem um plano pequeno",
+     h:"<p>A tela do micro:bit tem <b>25 luzinhas (LEDs)</b>: 5 colunas e 5 linhas. É um plano cartesiano pequeno.</p><ul><li>X e Y vão de <b>0 a 4</b>. Começa no zero!</li><li>A origem (0, 0) fica no <b>canto de cima, à esquerda</b>.</li><li>Cada LED tem um endereço (X, Y).</li></ul><div class=\"ex\"><b>Atenção, é diferente do caderno:</b> aqui o Y <b>aumenta para baixo</b>, não para cima.</div>",
+     p:"Mostre o micro:bit de verdade, se tiver. Aponte o LED do canto de cima à esquerda: (0, 0). Depois o do canto de baixo à direita: (4, 4)."},
+    {t:"Mexer o LED é mudar X ou Y",d:"var",
+     h:"<p><b>X e Y são variáveis</b>: caixinhas com nome que guardam um número. O número pode mudar.</p><p>Para mover o LED, <b>somamos ou subtraímos 1</b>:</p><table class=\"tbl\"><tr><th>Comando</th><th>Conta</th></tr><tr><td>direita</td><td>X = X + 1</td></tr><tr><td>esquerda</td><td>X = X - 1</td></tr><tr><td>baixo</td><td>Y = Y + 1</td></tr><tr><td>cima</td><td>Y = Y - 1</td></tr></table><p>Teste nos botões:</p><div id=\"demo\"></div>",
+     p:"Exemplo na lousa: o LED está em (1, 2) e recebe DIREITA. X = 1 + 1 = 2. Agora ele está em (2, 2). Na robótica, o rádio manda essas mensagens e o micro:bit faz a conta."},
+    {t:"Agora é com vocês",
+     h:"<p>No jogo é só tocar na tela. São 10 rodadas:</p><ol><li><b>Rodadas 1 a 5:</b> o jogo diz um endereço (X e Y) e você toca no quadradinho certo.</li><li><b>Rodadas 6 a 10:</b> o LED recebe um comando e você toca onde ele vai parar.</li></ol><div class=\"ex\">Se errar, o jogo mostra o certo em verde e explica a conta. Errar faz parte de aprender.</div><div class=\"ex\"><b>Lembrete:</b> a tarefa da aula está na Sala do Futuro. A nota vale pela resposta lançada lá.</div>",
+     p:"Se tiver pouco celular, jogue em duplas. Circule pela sala e pergunte: \"qual é o X? e o Y?\"."}
+  ];
+  var si=0,ans={};
+  SL[2].q={q:"O eixo X é a reta...",o:["deitada: mostra quanto andar para o lado","em pé: mostra quanto subir ou descer","torta, na diagonal"],a:0};
+  SL[3].q={q:"No par (4, 1), qual número é o X?",o:["4 (o primeiro)","1 (o segundo)","5 (a soma)"],a:0};
+  SL[5].q={q:"Na tela do micro:bit, onde fica a origem (0, 0)?",o:["No canto de cima, à esquerda","No centro","No canto de baixo, à direita"],a:0};
+  SL[6].q={q:"O LED está em (2, 3) e recebe ESQUERDA. Qual é o novo X?",o:["1","3","2"],a:0};
+  function chkScore(){var n=0;Object.keys(ans).forEach(function(k){if(ans[k])n++});return n}
+  function renderQ(s){
+    var nx=$("sNext");nx.disabled=false;
+    if(!s.q)return;
+    var box=document.createElement("div");box.className="chk";
+    var h=document.createElement("b");h.textContent="Check rápido: "+s.q.q;box.appendChild(h);
+    var done=ans.hasOwnProperty(si);
+    s.q.o.forEach(function(t,i){
+      var b=document.createElement("button");b.className="btn";b.textContent=t;
+      if(done){b.disabled=true;if(i===s.q.a)b.classList.add("right")}
+      b.onclick=function(){
+        if(ans.hasOwnProperty(si))return;
+        ans[si]=(i===s.q.a);
+        var bs=box.querySelectorAll("button");
+        bs.forEach(function(x){x.disabled=true});
+        bs[s.q.a].classList.add("right");if(i!==s.q.a)b.classList.add("wrong");
+        var f=document.createElement("div");f.className="msg "+(i===s.q.a?"ok":"bad");
+        f.textContent=i===s.q.a?"Certo!":"Quase. O certo está em verde.";box.appendChild(f);
+        nx.disabled=false;
+      };
+      box.appendChild(b);
+    });
+    $("sBody").appendChild(box);
+    if(!done)nx.disabled=true;
+  }
+  function mini(root){
+    var b=document.createElement("div");b.className="board";b.style.maxWidth="300px";b.style.margin="4px auto";
+    b.appendChild(document.createElement("div"));
+    for(var x=0;x<N;x++){var h=document.createElement("div");h.className="ax";h.textContent=x;b.appendChild(h)}
+    var cells={},led=null;
+    for(var y=0;y<N;y++){
+      var a=document.createElement("div");a.className="ax";a.textContent=y;b.appendChild(a);
+      for(var x2=0;x2<N;x2++){var c=document.createElement("div");c.className="cell";cells[x2+","+y]=c;b.appendChild(c)}
+    }
+    root.appendChild(b);
+    return {cells:cells,set:function(x,y){if(led&&led.parentNode)led.parentNode.removeChild(led);led=document.createElement("div");led.className="led";cells[x+","+y].appendChild(led)}};
+  }
+  function demoTap(){
+    var root=$("demo"),m=mini(root),out=document.createElement("div");out.className="readout";out.textContent="Toque em um quadradinho";root.appendChild(out);
+    Object.keys(m.cells).forEach(function(k){var p=k.split(",");m.cells[k].style.cursor="pointer";
+      m.cells[k].addEventListener("click",function(){m.set(+p[0],+p[1]);out.innerHTML="X = <b>"+p[0]+"</b> &nbsp; Y = <b>"+p[1]+"</b>"})});
+  }
+  function demoVar(){
+    var root=$("demo"),m=mini(root),vx=2,vy=2;m.set(vx,vy);
+    var out=document.createElement("div");out.className="readout";out.innerHTML="X = <b>2</b> &nbsp; Y = <b>2</b>";root.appendChild(out);
+    var row=document.createElement("div");row.className="row";row.style.marginTop="8px";root.appendChild(row);
+    [["X + 1",1,0],["X - 1",-1,0],["Y + 1",0,1],["Y - 1",0,-1]].forEach(function(o){
+      var b=document.createElement("button");b.className="btn";b.textContent=o[0];
+      b.onclick=function(){
+        var nx=vx+o[1],ny=vy+o[2];
+        if(nx<0||nx>4||ny<0||ny>4){out.innerHTML="Não pode! X e Y só vão de <b>0 a 4</b>.";return}
+        vx=nx;vy=ny;m.set(vx,vy);out.innerHTML=o[0].charAt(0)+" = "+o[0].charAt(0)+(o[1]+o[2]>0?" + 1":" - 1")+" &nbsp;&rarr;&nbsp; X = <b>"+vx+"</b>, Y = <b>"+vy+"</b>";
+      };row.appendChild(b);
+    });
+  }
+  function renderSlide(){
+    var s=SL[si];
+    $("sDot").textContent="Passo "+(si+1)+" de "+SL.length;
+    $("sTitle").textContent=s.t;$("sBody").innerHTML=s.h+(s.p?'<details class="how"><summary>Para o professor</summary><div style="margin-top:6px">'+s.p+'</div></details>':"");
+    $("sPrev").disabled=si===0;
+    $("sNext").textContent=si===SL.length-1?"Começar o jogo":"Próximo";
+    if(s.d==="tap")demoTap();if(s.d==="var")demoVar();
+    renderQ(s);
+    if(si===SL.length-1){var r=document.createElement("div");r.className="ex";r.innerHTML="<b>Seu check rápido:</b> "+chkScore()+" de 4 acertos.";$("sBody").appendChild(r)}
+  }
+  function showTab(t){
+    var L=t==="lesson",V=t==="videos",P=t==="play";
+    $("lesson").hidden=!L;$("videos").hidden=!V;
+    $("play").hidden=!P||st.done;
+    $("end").hidden=!P||!st.done;
+    $("tabL").setAttribute("aria-selected",L);$("tabV").setAttribute("aria-selected",V);$("tabP").setAttribute("aria-selected",P);
+    window.scrollTo(0,0);
+  }
+  $("tabV").addEventListener("click",function(){showTab("videos")});
+  $("tabL").addEventListener("click",function(){showTab("lesson")});
+  $("tabP").addEventListener("click",function(){showTab("play")});
+  $("sPrev").addEventListener("click",function(){if(si>0){si--;renderSlide()}});
+  $("sNext").addEventListener("click",function(){if(si<SL.length-1){si++;renderSlide();window.scrollTo(0,0)}else showTab("play")});
+  renderSlide();
+  showTab("lesson");
+})();
+</script>
+
+</body>
+</html>
+

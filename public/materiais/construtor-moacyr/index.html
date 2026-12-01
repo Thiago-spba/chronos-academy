@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construtor de Mundos</title>
+<style>:root{color-scheme:light dark}body{margin:0}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Press+Start+2P&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Layout: abas Aula / Missões / Gabarito; mundo de blocos (8 terrenos) em cima, pergunta e figura embaixo; visual de blocos quadrados, bordas escuras e sombra dura */
+:root{
+  --bg:#2ec5ff; --fg:#14103a; --muted:#4a4470; --panel:#ffffff; --edge:#1b1250; --line:#e3dcff;
+  --accent:#6a2be2; --on-accent:#ffffff; --sun:#ffd400; --ok:#12a150; --bad:#e0204a; --dirt:#8a5a2b; --hot:#ff5c1f; --pink:#ff3d8b;
+  --f-pix:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150a45; --fg:#f4efff; --muted:#c9bdf5; --panel:#25136e; --edge:#0a0425; --line:#3a2a8f;
+  --accent:#a78bfa; --on-accent:#1a0b4d; --sun:#ffe14d; --ok:#4ade80; --bad:#ff6b8b; --dirt:#b98650; --hot:#ff8a4c; --pink:#ff6fae; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#150a45; --fg:#f4efff; --muted:#c9bdf5; --panel:#25136e; --edge:#0a0425; --line:#3a2a8f;
+  --accent:#a78bfa; --on-accent:#1a0b4d; --sun:#ffe14d; --ok:#4ade80; --bad:#ff6b8b; --dirt:#b98650; --hot:#ff8a4c; --pink:#ff6fae; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45;
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+h1{font-family:var(--f-pix);font-weight:400;font-size:clamp(.95rem,4.2vw,1.35rem);line-height:1.5;margin:0}
+.sub{margin:6px 0 0;color:var(--fg);font-size:1rem;font-weight:700}
+.hud{display:flex;gap:8px;flex-wrap:wrap;font-size:.9rem;font-weight:700}
+.pill{background:var(--panel);border:3px solid var(--edge);padding:3px 10px;white-space:nowrap}
+.pill b{color:var(--accent)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;font:inherit;font-weight:700;border:3px solid var(--edge);background:var(--panel);color:var(--fg);padding:10px 4px;min-height:46px;cursor:pointer;box-shadow:0 4px 0 var(--edge);transition:transform .1s,box-shadow .1s}
+.tab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.tab[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+.tab[aria-disabled=true]{opacity:.65}
+.remind{border:3px solid var(--edge);padding:10px 14px;background:var(--sun);color:#1b1250;font-weight:700;box-shadow:0 4px 0 var(--edge)}
+.panel{background:var(--panel);border:3px solid var(--edge);box-shadow:0 5px 0 var(--edge);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{font-family:var(--f-pix);font-weight:400;font-size:clamp(.85rem,3.6vw,1.1rem);line-height:1.6;margin:0}
+.panel p{margin:0;font-size:1.1rem}
+.panel ul,.panel ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:6px;font-size:1.08rem}
+.ex{background:color-mix(in srgb,var(--accent) 14%,var(--panel));border:2px solid var(--edge);padding:10px 12px;font-size:1.05rem}
+.dot{font-size:.85rem;color:var(--muted);font-weight:700}
+.btn{font:inherit;font-weight:700;border:3px solid var(--edge);background:var(--panel);color:var(--fg);padding:12px;min-height:48px;cursor:pointer;text-align:left;box-shadow:0 4px 0 var(--edge);transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.btn.go:hover:not(:disabled){background:var(--accent);filter:brightness(1.12)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.btn:disabled{cursor:default;opacity:.85}
+.btn.go{background:var(--accent);color:var(--on-accent);text-align:center}
+.btn.right{background:color-mix(in srgb,var(--ok) 30%,var(--panel));animation:pop .45s}
+.btn.wrong{background:color-mix(in srgb,var(--bad) 28%,var(--panel));animation:shake .4s}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav .btn{flex:1 1 140px;text-align:center}
+.opts{display:flex;flex-direction:column;gap:10px}
+.msg{border:3px solid var(--edge);padding:10px 12px;font-weight:700;animation:rise .35s both}
+.msg.ok{background:color-mix(in srgb,var(--ok) 22%,var(--panel))}
+.msg.bad{background:color-mix(in srgb,var(--bad) 20%,var(--panel))}
+.why{font-weight:400;display:block;margin-top:4px}
+.fig{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:0;width:100%;max-width:420px;margin:4px auto;border:3px solid var(--edge);background:#fff}
+.fc{aspect-ratio:1;border:1px solid #1c2a1a;background:#fff;position:relative;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#10200e}
+.fc.t-g{background:#9aa3a8}.fc.t-v{background:#45d26b}.fc.t-p{background:#8ec9f2;border:1px dashed #0b3a66}.fc.t-n{background:#ff9f1c}
+.fc.on{background:#ff9f1c;cursor:pointer}
+.fc .num{opacity:0;animation:fade .3s both;animation-delay:var(--d)}
+.fc.cnt{animation:flash .5s both;animation-delay:var(--d)}
+.fig.perim{outline:6px solid var(--sun);outline-offset:-3px}
+.tot{font-weight:700;text-align:center;min-height:1.5em}
+.half{display:flex;justify-content:center;gap:34px;margin:6px 0;transition:gap .6s}
+.half.join{gap:0}
+.half i{display:block;width:46px;height:92px;background:#ff9f1c;border:2px solid #1c2a1a}
+.half i:first-child{border-right-style:dashed}.half i:last-child{border-left-style:dashed}
+.units{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0;text-align:center;font-weight:700}
+.units div{border:3px solid var(--edge);padding:8px 12px;background:var(--panel)}
+.units .hit{background:color-mix(in srgb,var(--ok) 30%,var(--panel));animation:pop .5s}
+.world{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{background:color-mix(in srgb,#8ec9f2 40%,var(--panel));border:3px solid var(--edge);padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center;position:relative}
+.slot small{font-size:.72rem;font-weight:700;color:var(--muted)}
+.spr{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:76px;aspect-ratio:1}
+.px{aspect-ratio:1;animation:drop .4s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--dl)}
+.px.e{background:transparent;animation:none}
+.ground{width:100%;max-width:76px;height:10px;background:var(--dirt);border-top:6px solid #4caf3a}
+.slot.wip small{color:var(--bad)}
+.prog{height:14px;background:var(--panel);border:3px solid var(--edge)}
+.prog i{display:block;height:100%;width:0;background:var(--pink);transition:width .5s}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx span{position:absolute;width:12px;height:12px;animation:fall var(--t,1s) cubic-bezier(.2,.7,.4,1) forwards}
+.enter{animation:rise .45s both}
+table.tbl{width:100%;border-collapse:collapse;font-size:1.02rem}
+.tbl th,.tbl td{border:2px solid var(--edge);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
+input[type=text]{font:inherit;padding:10px 12px;border:3px solid var(--edge);background:var(--panel);color:var(--fg);width:100%}
+.gq{border:3px solid var(--edge);padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}
+.gh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tg{font-weight:700;padding:1px 8px;border:2px solid var(--edge)}.tg.ok{background:color-mix(in srgb,var(--ok) 28%,var(--panel))}.tg.bad{background:color-mix(in srgb,var(--bad) 24%,var(--panel))}
+.why2{color:var(--muted)}
+.chan{font-size:.88rem;color:var(--muted)}
+.note{font-size:.9rem;color:var(--muted);border-top:2px solid var(--edge);padding-top:10px}
+.final{align-items:center;text-align:center}
+.big{font-family:var(--f-pix);font-size:2rem;color:var(--accent)}
+.panel,.btn,.opts,.ex,.msg,.gq{overflow-wrap:break-word}
+.gl{border:3px solid var(--edge);background:var(--panel);padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.gl b{color:var(--accent)}
+html,body{max-width:100%;overflow-x:hidden}
+#qSimple{display:block;border-style:dashed}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes drop{from{transform:translateY(-26px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes flash{0%{filter:brightness(1)}50%{filter:brightness(1.35);transform:scale(1.08)}100%{filter:none;transform:none}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fc .num{opacity:1}}
+@media(max-width:420px){.world{grid-template-columns:repeat(4,1fr);gap:5px}.slot{padding:4px}}
+</style>
+
+</head>
+<body>
+<div id="fx" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Construtor de Mundos</h1>
+      <p class="sub">Orientação de Estudos, 6º ano. Área na malha quadriculada.</p>
+    </div>
+    <div class="hud" aria-live="polite">
+      <span class="pill">Missão <b id="hQ">1</b>/8</span>
+      <span class="pill">Obras prontas <b id="hOk">0</b></span>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tabL" role="tab" aria-selected="true">1. Aula</button>
+    <button class="tab" id="tabP" role="tab" aria-selected="false">2. Missões</button>
+    <button class="tab" id="tabG" role="tab" aria-selected="false" aria-disabled="true">3. Gabarito</button>
+  </div>
+  <div class="remind" role="note">Lembrete: este site é só apoio. A nota vale pela resposta lançada na <b>Sala do Futuro</b> (Orientação de Estudos, Missão 11 e Missão 12).</div>
+
+  <section id="lesson" class="panel" aria-live="polite">
+    <div class="dot" id="sDot"></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="nav">
+      <button class="btn" id="sPrev">Voltar</button>
+      <button class="btn go" id="sNext">Próximo</button>
+    </div>
+  </section>
+
+  <div id="play" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="panel">
+      <h2>Seu mundo</h2>
+      <div class="world" id="world" aria-label="Terrenos do mundo"></div>
+      <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+    </div>
+    <section class="panel" id="qPanel">
+      <div class="dot" id="qTag"></div>
+      <h2 id="qTitle" style="font-family:var(--f-body);font-size:1.15rem;font-weight:700;line-height:1.4"></h2>
+      <div class="ex" id="qSimple"></div>
+      <div id="qFig"></div>
+      <div class="opts" id="opts"></div>
+      <div id="result" hidden></div>
+      <div id="vis"></div>
+      <button class="btn go" id="nextQ" hidden>Próxima missão</button>
+      <p class="note">Lembrete: a nota vale pela resposta na Sala do Futuro. O gabarito aparece depois das 8 missões.</p>
+    </section>
+  </div>
+
+  <section id="gab" class="panel" hidden>
+    <h2>Gabarito</h2>
+    <div id="gabBody"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+  var REDUCE=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function replay(e){e.classList.remove("enter");void e.offsetWidth;e.classList.add("enter")}
+  function confetti(n){
+    if(REDUCE)return;var fx=$("fx"),cols=["#ff5c1f","#ffd400","#6a2be2","#ff3d8b"];
+    for(var i=0;i<(n||24);i++){var p=el("span");
+      p.style.left=(35+Math.random()*30)+"%";p.style.top="40%";p.style.background=cols[i%4];
+      p.style.setProperty("--dx",(Math.random()*360-180)+"px");p.style.setProperty("--dy",(120+Math.random()*260)+"px");
+      p.style.setProperty("--r",(Math.random()*720-360)+"deg");p.style.setProperty("--t",(0.9+Math.random()*0.7)+"s");
+      fx.appendChild(p);(function(x){setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x)},1800)})(p)}
+  }
+
+  /* ---------- figuras em malha ---------- */
+  function fig(c,r,cells){
+    var g=el("div","fig");g.style.setProperty("--cols",c);
+    for(var i=0;i<r;i++)for(var j=0;j<c;j++){var t=cells[i+","+j];g.appendChild(el("div","fc"+(t?" t-"+t:"")))}
+    return g;
+  }
+  function rect(o,r0,r1,c0,c1,t){for(var i=r0;i<=r1;i++)for(var j=c0;j<=c1;j++)o[i+","+j]=t;return o}
+  function countAnim(g,types,tot){
+    var n=0;g.querySelectorAll(".fc").forEach(function(c){
+      c.classList.remove("cnt");var o=c.querySelector(".num");if(o)o.remove();
+      var hit=types.some(function(t){return c.classList.contains("t-"+t)||(t==="on"&&c.classList.contains("on"))});
+      if(hit){n++;void c.offsetWidth;c.classList.add("cnt");c.style.setProperty("--d",(n*110)+"ms");
+        var s=el("span","num",n);s.style.setProperty("--d",(n*110)+"ms");c.appendChild(s)}});
+    if(tot){tot.textContent="";setTimeout(function(){tot.textContent="Total: "+n+" quadradinhos"},REDUCE?0:(n*110+200))}
+    return n;
+  }
+
+  /* ---------- AULA ---------- */
+  var SL=[
+    {t:"O que é área?",h:function(b){
+      b.innerHTML="<p><b>Área</b> é o tamanho do <b>chão</b> de uma figura, ou seja, o espaço <b>dentro</b> dela.</p><div class=\"ex\"><b>No dia a dia:</b> o piso da sala, a grama do campinho, o tamanho de um terreno. Tudo isso é área.</div><p>Veja: este retângulo cobre 6 quadradinhos. Aperte o botão e conte comigo.</p>";
+      var cells=rect({},0,1,0,2,"n"),g=fig(3,2,cells);g.style.maxWidth="210px";var tot=el("div","tot");
+      var bt=el("button","btn go","Contar os quadradinhos");bt.onclick=function(){countAnim(g,["n"],tot)};
+      b.appendChild(g);b.appendChild(tot);b.appendChild(bt)}},
+    {t:"A malha quadriculada",h:function(b){
+      b.innerHTML="<p>A <b>malha quadriculada</b> é uma folha cheia de quadradinhos iguais.</p><ul><li>Cada quadradinho é uma <b>unidade</b> (um tamanho para medir). Vale 1.</li><li>Quando o problema diz \"cada quadrinho vale 1 m²\", ele vale 1 metro quadrado.</li><li>Para achar a área, <b>conte os quadradinhos</b> que cobrem a figura.</li></ul><p>Teste: toque nos quadradinhos para pintar.</p>";
+      var g=fig(6,4,{}),tot=el("div","tot","Pintados: 0");
+      g.querySelectorAll(".fc").forEach(function(c){c.style.cursor="pointer";c.onclick=function(){c.classList.toggle("on");tot.textContent="Pintados: "+g.querySelectorAll(".fc.on").length}});
+      b.appendChild(g);b.appendChild(tot)}},
+    {t:"Área e perímetro",h:function(b){
+      b.innerHTML="<p><b>Perímetro</b> é a <b>volta toda</b> da figura, o contorno.</p><div class=\"ex\"><b>No dia a dia:</b> o piso é <b>área</b>. O rodapé e a cerca são <b>perímetro</b>.</div>";
+      var g=fig(5,3,rect({},0,2,0,4,"n")),tot=el("div","tot");g.style.maxWidth="260px";
+      var row=el("div","nav"),a=el("button","btn go","Ver a área"),p=el("button","btn go","Ver o perímetro");
+      a.onclick=function(){g.classList.remove("perim");countAnim(g,["n"],tot)};
+      p.onclick=function(){g.querySelectorAll(".cnt").forEach(function(c){c.classList.remove("cnt")});g.querySelectorAll(".num").forEach(function(n){n.remove()});g.classList.add("perim");tot.textContent="Volta toda: 5 + 3 + 5 + 3 = 16 lados de quadradinho"};
+      row.appendChild(a);row.appendChild(p);b.appendChild(g);b.appendChild(tot);b.appendChild(row)}},
+    {t:"Metades de quadradinho",h:function(b){
+      b.innerHTML="<p>Às vezes a figura cobre só <b>metade</b> de um quadradinho.</p><div class=\"ex\"><b>Regra:</b> junte duas metades para formar <b>1 quadradinho inteiro</b>. Depois some tudo.</div>";
+      var h=el("div","half");h.appendChild(el("i"));h.appendChild(el("i"));
+      var bt=el("button","btn go","Juntar as metades"),tot=el("div","tot","1/2 + 1/2 = 1");
+      bt.onclick=function(){h.classList.toggle("join")};
+      b.appendChild(h);b.appendChild(tot);b.appendChild(bt)}},
+    {t:"Retângulo: largura × altura",h:function(b){
+      b.innerHTML="<p>Em um retângulo, em vez de contar um por um, você pode <b>multiplicar</b>: quantos quadradinhos em cada fileira × quantas fileiras.</p>";
+      var g=fig(7,4,rect({},0,3,0,6,"n")),tot=el("div","tot");
+      var bt=el("button","btn go","Contar");bt.onclick=function(){countAnim(g,["n"],tot);setTimeout(function(){tot.textContent="4 fileiras de 7 quadradinhos: 7 × 4 = 28"},REDUCE?0:4000)};
+      b.appendChild(g);b.appendChild(tot);b.appendChild(bt)}},
+    {t:"Figuras com piscina e em \"L\"",h:function(b){
+      b.innerHTML="<ul><li><b>Terreno com piscina:</b> calcule a área do terreno inteiro e <b>tire</b> a da piscina. O que sobra é a grama.</li><li><b>Figura em \"L\":</b> conte os quadradinhos <b>sem contar o canto duas vezes</b>, ou divida o L em dois retângulos.</li></ul>";
+      var c1=rect(rect({},0,3,0,4,"v"),2,3,1,4,"p"),g1=fig(5,4,c1),t1=el("div","tot"),b1=el("button","btn go","Contar só a grama");
+      g1.style.maxWidth="240px";b1.onclick=function(){countAnim(g1,["v"],t1)};
+      var c2=rect(rect({},0,3,0,0,"g"),3,3,0,2,"g"),g2=fig(4,4,c2),t2=el("div","tot"),b2=el("button","btn go","Contar o L");
+      g2.style.maxWidth="190px";b2.onclick=function(){countAnim(g2,["g"],t2)};
+      b.appendChild(g1);b.appendChild(t1);b.appendChild(b1);b.appendChild(g2);b.appendChild(t2);b.appendChild(b2)}},
+    {t:"Unidades de medida",h:function(b){
+      b.innerHTML="<table class=\"tbl\"><tr><th>Medida</th><th>Unidade</th></tr><tr><td><b>Perímetro</b> e comprimento (uma linha)</td><td>m, cm</td></tr><tr><td><b>Área</b> (quadradinhos)</td><td>m², cm² (o \"²\" lembra quadrado)</td></tr><tr><td>Volume (blocos em 3 dimensões)</td><td>m³, cm³</td></tr></table><div class=\"ex\">Toda medida precisa de unidade. Sem ela, ninguém sabe o que foi medido.</div>"}},
+    {t:"Palavras que aparecem nas questões",h:function(b){
+      var W=[["Superfície", "o chão, a parte de dentro da figura"], ["Contorno", "a linha da volta da figura"], ["Perímetro", "a medida da volta toda"], ["Unidade", "o tamanho que usamos para medir (1 quadradinho, 1 metro)"], ["Quadrática (m²)", "unidade da área. O 2 lembra quadrado"], ["Linear (m, cm)", "unidade de linha, como o perímetro"], ["Capacidade", "quanto cabe de líquido, em litros"], ["Comprimento", "o tamanho de uma linha"]];
+      W.forEach(function(w){var d=el("div","gl");d.innerHTML="<b>"+w[0]+"</b><span>"+w[1]+"</span>";b.appendChild(d)})}},
+    {t:"Pronto para as missões!",h:function(b){
+      b.innerHTML="<p>Agora são <b>8 missões</b>, uma de cada questão das tarefas. A cada missão você constrói uma obra no seu mundo.</p><ul><li>Escolha uma alternativa.</li><li>O jogo explica a resposta com palavras simples e, se você errar, mostra por que aquela alternativa não serve.</li><li>Só depois das 8 missões o gabarito aparece.</li></ul><div class=\"ex\"><b>Importante:</b> o jogo é um apoio. A sua nota vale pela resposta lançada na <b>Sala do Futuro</b>.</div>"}}
+  ];
+  var si=0;
+  function renderSlide(){
+    var s=SL[si];$("sDot").textContent="Passo "+(si+1)+" de "+SL.length;$("sTitle").textContent=s.t;
+    var b=$("sBody");b.innerHTML="";s.h(b);
+    $("sPrev").disabled=si===0;$("sNext").textContent=si===SL.length-1?"Começar as missões":"Próximo";replay($("lesson"));
+  }
+
+  /* ---------- MISSÕES ---------- */
+  var L4=["A","B","C","D"];
+  var Q=[
+    {tag:"Missão 11, questão 1",q:"Ao determinar o espaço de uma figura por contagem em uma malha quadriculada, o \"quadrinho\" da malha funciona como uma unidade de medida de...",
+     simple:"quando contamos quadradinhos para saber o tamanho do chão de uma figura, o quadradinho serve para medir o quê?",
+     o:["área.","perímetro.","capacidade.","comprimento."],a:0,vis:"count",
+     why:"O quadradinho é um pedacinho do chão da figura. Contar quadradinhos é medir a área.",
+     no:["","Perímetro é a medida da volta, como a cerca. Ele não é feito de quadradinhos.","Capacidade é quanto cabe de água ou suco, em litros.","Comprimento é o tamanho de uma linha, como a largura da mesa."]},
+    {tag:"Missão 11, questão 2",q:"Ao determinar a área de uma figura em malha quadrada que cobre os quadrados completamente ou pela metade, a área deve ser calculada ao se contabilizar quadrados inteiros e...",
+     simple:"a figura cobre alguns quadradinhos inteiros e outros só pela metade. O que fazemos com as metades para somar tudo?",
+     o:["ignorar as metades.","somar cada metade como se fosse 1 inteiro.","somar as unidades formadas pelas metades.","multiplicar por quantos meios quadrinhos existem."],a:2,vis:"half",
+     why:"Duas metades juntas formam 1 quadradinho inteiro. Junte as metades e some com os inteiros.",
+     no:["Se você joga fora as metades, a área fica menor do que é.","Cada metade vale só meio quadradinho. Se contar como inteiro, a área fica maior do que é.","","Não precisa multiplicar. Junte as metades para formar inteiros e some."]},
+    {tag:"Missão 11, questão 3",q:"A área de uma figura plana desenhada em uma malha quadriculada representa a...",
+     simple:"o que a área nos mostra sobre uma figura desenhada na malha?",
+     o:["medida da linha que forma o contorno da figura.","quantidade de lados ou segmentos de reta da figura.","soma da medida do comprimento e da largura da figura.","quantidade de quadrinhos que cobrem a superfície da figura."],a:3,vis:"count",
+     why:"A área é o tamanho do chão da figura: quantos quadradinhos cobrem ela por dentro.",
+     no:["Essa é a linha da volta (o perímetro), e não o chão da figura.","Contar lados não mostra o tamanho do chão.","Somar comprimento e largura não dá a área. Para a área, multiplicamos.",""]},
+    {tag:"Missão 11, questão 4",q:"Ao medir um terreno retangular em uma malha quadriculada, a unidade de medida usada para a área é diferente da unidade usada para o perímetro. Conceitualmente, a unidade de medida da área é...",
+     simple:"a área e o perímetro usam unidades diferentes. Qual é a unidade da área?",
+     o:["linear (representada por m ou cm).","cúbica (representada por m³ ou cm³).","quadrática (representada por m² ou cm²).","dimensional (representada por um número sem unidade)."],a:2,vis:"units",
+     why:"A área é medida em quadradinhos. Por isso a unidade tem o 2 em cima: m² ou cm².",
+     no:["m e cm medem linhas, como a volta (perímetro).","m³ mede volume, como o espaço dentro de uma caixa.","","Toda medida precisa de unidade. Sem ela, não sabemos o que foi medido."]},
+    {tag:"Missão 12, questão 1",q:"A imagem mostra a planta de um canteiro retangular desenhada em uma malha quadriculada, em que cada quadrinho representa 1 metro quadrado (m²). Qual é a área total desse canteiro?",
+     simple:"quantos quadradinhos tem o canteiro? Cada quadradinho vale 1 m².",
+     fig:{c:10,r:7,cells:rect({},2,5,1,7,"g")},cnt:["g"],o:["11 m².","22 m².","28 m².","44 m²."],a:2,
+     why:"São 7 quadradinhos em cada fileira e 4 fileiras. 7 × 4 = 28 m².",
+     no:["11 é 7 + 4. Somar não dá a área: é preciso multiplicar.","22 é a conta da volta (perímetro): 7 + 4 + 7 + 4. A pergunta pede a área.","","44 é mais do que a quantidade de quadradinhos. Conte de novo: 4 fileiras de 7."]},
+    {tag:"Missão 12, questão 2",q:"A imagem representa a planta de um pequeno jardim em uma malha quadriculada, em que cada quadradinho corresponde a 1 unidade de área. A região pintada será coberta por grama. Quantas unidades quadradas correspondem à área pintada?",
+     simple:"quantos quadradinhos estão pintados de verde?",
+     fig:{c:8,r:7,cells:(function(){var o={};rect(o,1,1,1,3,"v");rect(o,2,2,1,4,"v");rect(o,3,3,2,5,"v");rect(o,4,4,3,6,"v");rect(o,5,5,4,6,"v");return o})()},cnt:["v"],
+     o:["11 u².","16 u².","18 u².","20 u²."],a:2,
+     why:"Conte fileira por fileira, de cima para baixo: 3 + 4 + 4 + 4 + 3 = 18.",
+     no:["Com 11 faltou contar fileiras. Some as 5 fileiras.","Faltaram 2 quadradinhos. Conte fileira por fileira.","","20 é mais do que tem. São só 18 quadradinhos pintados."]},
+    {tag:"Missão 12, questão 3",q:"A imagem representa a planta de um terreno retangular (linha externa). No retângulo menor, de linha tracejada, será construída uma piscina (em azul). A área restante será coberta com grama (em verde), e cada quadrinho representa 1 m². Qual é a área total coberta com grama?",
+     simple:"do terreno todo, tire o espaço da piscina. Quantos m² sobram para a grama?",
+     fig:{c:10,r:6,cells:rect(rect({},1,4,3,7,"v"),3,4,4,7,"p")},cnt:["v"],o:["10 m².","12 m².","14 m².","20 m²."],a:1,
+     why:"O terreno todo tem 5 × 4 = 20 m². A piscina tem 4 × 2 = 8 m². A grama é o que sobra: 20 − 8 = 12 m².",
+     no:["Faltaram 2 quadradinhos. A grama tem 5 + 5 + 1 + 1 = 12.","Passou de 2. A grama tem 5 + 5 + 1 + 1 = 12.","","20 é o terreno inteiro. Falta tirar a piscina (8 m²)."]},
+    {tag:"Missão 12, questão 4",q:"A imagem, em formato de \"L\", foi desenhada em uma malha quadriculada, em que cada quadradinho representa 1 unidade de área. Qual é a área total dessa figura?",
+     simple:"quantos quadradinhos tem a figura em forma de L?",
+     fig:{c:10,r:7,cells:rect(rect({},1,4,4,4,"g"),4,4,5,6,"g")},cnt:["g"],o:["6 unidades.","7 unidades.","12 unidades.","14 unidades."],a:0,
+     why:"A coluna tem 4 quadradinhos. Na base faltam só mais 2 (o do canto já foi contado). 4 + 2 = 6.",
+     no:["","7 é 4 + 3, mas o quadradinho do canto foi contado duas vezes.","12 é 4 × 3, como se o L fosse um retângulo cheio. Ele não é.","14 é muito mais do que tem. O L tem só 6 quadradinhos."]}
+  ];
+  var SPR=[
+    ["..r..",".rrr.","rrrrr","wywyw","wwkww"],[".lll.","lllll",".lll.","..w..","..w.."],
+    ["sssss","sbbbs","sbbbs","sbbbs","sssss"],["f.f.f","lflfl","lglgl","ggggg","ddddd"],
+    ["s.s.s","sssss",".sys.",".sss.",".sks."],[".www.",".w.w.","sbbbs","sbbbs","sssss"],
+    [".....","wwwww","w...w","bbbbb","bbbbb"],["..y..",".sys.","..s..",".sss.","sssss"]
+  ];
+  var PAL={g:"#4caf3a",d:"#8a5a2b",s:"#9aa3a8",w:"#b9823c",r:"#c0392b",b:"#3aa0e8",y:"#ffd54a",l:"#2e8b3a",f:"#ff7eb6",k:"#4a2f14"};
+  var NAMES=["Casa","Árvore","Piscina","Jardim","Torre","Poço","Ponte","Farol"];
+  var st={i:0,ans:[],locked:false,done:false};
+
+  function buildWorld(){
+    var w=$("world");w.innerHTML="";
+    for(var i=0;i<8;i++){var s=el("div","slot");s.id="slot"+i;s.appendChild(el("div","spr"));s.appendChild(el("div","ground"));s.appendChild(el("small","",NAMES[i]));w.appendChild(s)}
+    for(var k=0;k<8;k++){var sp=$("slot"+k).querySelector(".spr");for(var p=0;p<25;p++)sp.appendChild(el("div","px e"))}
+  }
+  function build(i,full){
+    var s=$("slot"+i),sp=s.querySelector(".spr"),spr=SPR[i];sp.innerHTML="";
+    for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+      var ch=spr[r].charAt(c),d=el("div","px");
+      if(ch==="."||(!full&&r<3)){d.className="px e"}else{d.style.background=PAL[ch];d.style.setProperty("--dl",((4-r)*110+c*25)+"ms")}
+      sp.appendChild(d)}
+    if(!full){s.classList.add("wip");s.querySelector("small").textContent="Em obras"}
+  }
+  function stats(){var ok=st.ans.filter(function(a){return a.ok}).length;$("hOk").textContent=ok;$("hQ").textContent=Math.min(st.i+1,8);$("progBar").style.width=(st.ans.length*12.5)+"%"}
+
+  function showQ(){
+    var q=Q[st.i];st.locked=false;stats();replay($("qPanel"));
+    $("qTag").textContent=q.tag+" ("+(st.i+1)+" de 8)";$("qTitle").textContent=q.q;$("qSimple").innerHTML="<b>Em outras palavras:</b> "+q.simple;
+    var f=$("qFig");f.innerHTML="";$("vis").innerHTML="";
+    if(q.fig){var g=fig(q.fig.c,q.fig.r,q.fig.cells);g.id="qg";f.appendChild(g);f.appendChild(el("div","tot")).id="qtot"}
+    var o=$("opts");o.innerHTML="";
+    q.o.forEach(function(t,i){var b=el("button","btn",L4[i]+") "+t);b.onclick=function(){answer(i,b)};o.appendChild(b)});
+    $("result").hidden=true;$("nextQ").hidden=true;
+  }
+  function visual(q){
+    var v=$("vis");v.innerHTML="";
+    if(q.fig){countAnim($("qg"),q.cnt,$("qtot"));return}
+    if(q.vis==="count"){var g=fig(3,2,rect({},0,1,0,2,"n")),t=el("div","tot");g.style.maxWidth="190px";v.appendChild(g);v.appendChild(t);countAnim(g,["n"],t)}
+    else if(q.vis==="half"){var h=el("div","half");h.appendChild(el("i"));h.appendChild(el("i"));v.appendChild(h);v.appendChild(el("div","tot","1/2 + 1/2 = 1"));setTimeout(function(){h.classList.add("join")},REDUCE?0:300)}
+    else if(q.vis==="units"){var u=el("div","units");[["m","linha: comprimento"],["m²","quadrado: área"],["m³","cubo: volume"]].forEach(function(x,i){var d=el("div",i===1?"hit":"");d.innerHTML="<div style=\"font-size:1.3rem\">"+x[0]+"</div><small>"+x[1]+"</small>";u.appendChild(d)});v.appendChild(u)}
+  }
+  function answer(i,btn){
+    if(st.locked)return;st.locked=true;var q=Q[st.i],ok=(i===q.a),bs=$("opts").querySelectorAll("button");
+    bs.forEach(function(b){b.disabled=true});bs[q.a].classList.add("right");if(!ok)btn.classList.add("wrong");
+    st.ans.push({ok:ok,choice:i});
+    var r=$("result");r.hidden=false;r.className="msg "+(ok?"ok":"bad");
+    r.innerHTML=(ok?"Certo! Obra construída.":"Quase! A resposta certa é a "+L4[q.a]+".")+'<span class="why">'+q.why+(ok?"":" <b>Por que a "+L4[i]+" não serve:</b> "+q.no[i])+"</span>";
+    build(st.i,ok);if(ok)confetti(26);visual(q);stats();
+    var nb=$("nextQ");nb.hidden=false;nb.textContent=st.i<7?"Próxima missão":"Ver o gabarito";
+  }
+  function next(){
+    if(st.i<7){st.i++;showQ();window.scrollTo(0,0)}
+    else{st.done=true;unlockGab();showTab("gab")}
+  }
+
+  /* ---------- GABARITO ---------- */
+  function unlockGab(){$("tabG").setAttribute("aria-disabled","false")}
+  function renderGab(){
+    var b=$("gabBody");b.innerHTML="";
+    if(!st.done){b.appendChild(el("p","","O gabarito aparece depois de responder as 8 missões. Faltam "+(8-st.ans.length)+"."));return}
+    var ok=st.ans.filter(function(a){return a.ok}).length;
+    var s=el("div","ex");s.innerHTML="<b>Você acertou "+ok+" de 8 missões.</b> Use este gabarito para conferir. Lembre: a nota vale pela resposta lançada na <b>Sala do Futuro</b>. Confira o texto da alternativa, e não só a letra.";b.appendChild(s);
+    [["Missão 11",0],["Missão 12",4]].forEach(function(m){
+      b.appendChild(el("h2","",m[0]));
+      for(var k=0;k<4;k++){var q=Q[m[1]+k],a=st.ans[m[1]+k],c=el("div","gq");
+        c.innerHTML="<div class=\"gh\"><b>Questão "+(k+1)+"</b><span class=\""+(a.ok?"tg ok":"tg bad")+"\">"+(a.ok?"Você acertou":"Você marcou a "+L4[a.choice])+"</span></div><div><b>Resposta: "+L4[q.a]+")</b> "+q.o[q.a]+"</div><div class=\"why2\">"+q.why+"</div>";b.appendChild(c)}});
+    var f=el("div","final");f.style.display="flex";f.style.flexDirection="column";f.style.gap="10px";f.style.alignItems="stretch";
+    f.innerHTML='<label for="nome" style="font-weight:700">Seu nome</label><input type="text" id="nome" autocomplete="name" placeholder="Nome e turma">';
+    var cp=el("button","btn go","Copiar resultado"),msg=el("div","chan");msg.setAttribute("aria-live","polite");
+    cp.onclick=function(){var nome=($("nome").value||"").trim()||"Aluno(a)",t=nome+" - Construtor de Mundos: "+ok+"/8 missões.";
+      try{navigator.clipboard.writeText(t).then(function(){msg.textContent="Copiado. Mostre ao professor."},function(){msg.textContent=t})}catch(e){msg.textContent=t}};
+    var again=el("button","btn","Jogar de novo");again.onclick=restart;
+    f.appendChild(cp);f.appendChild(msg);f.appendChild(again);b.appendChild(f);
+    b.appendChild(el("p","note","Lembrete: lance suas respostas da tarefa na Sala do Futuro. É ela que vale nota."));
+  }
+  function restart(){st={i:0,ans:[],locked:false,done:false};$("tabG").setAttribute("aria-disabled","true");buildWorld();stats();showQ();showTab("play")}
+
+  function showTab(t){
+    var L=t==="lesson",P=t==="play",G=t==="gab";
+    $("lesson").hidden=!L;$("play").hidden=!P;$("gab").hidden=!G;
+    $("tabL").setAttribute("aria-selected",L);$("tabP").setAttribute("aria-selected",P);$("tabG").setAttribute("aria-selected",G);
+    if(G){renderGab();replay($("gab"));if(st.done)confetti(50)}
+    window.scrollTo(0,0);
+  }
+  $("tabL").onclick=function(){showTab("lesson")};
+  $("tabP").onclick=function(){showTab("play")};
+  $("tabG").onclick=function(){showTab("gab")};
+  $("sPrev").onclick=function(){if(si>0){si--;renderSlide()}};
+  $("sNext").onclick=function(){if(si<SL.length-1){si++;renderSlide();window.scrollTo(0,0)}else showTab("play")};
+  $("nextQ").onclick=next;
+  buildWorld();showQ();renderSlide();showTab("lesson");
+})();
+</script>
+
+</body>
+</html>
+

@@ -23,6 +23,9 @@ deram erro/404, mesmo abrindo normal em casa. O Chronos (`vercel.app`) abriu.
 - Casa Inteligente (1º ano): `/materiais/casa-inteligente-1ano/`
 - Revisa Aí (aulas remotas, abas #1a #1b #7b #8a): `/materiais/revisa-ai/`
 
-## Ainda externos (podem falhar na escola)
-mat-thiago, mat-thiago-7ano, construtor-moacyr, direta-inversa-8ano, radar-moacir, moda-e-media,
-acheox-mat (todos no Netlify; o arquivo-fonte não está no GitHub).
+- Os 7 que estavam no Netlify (mat-thiago, mat-thiago-7ano, construtor-moacyr, direta-inversa-8ano,
+  moda-e-media, acheox-mat, radar-moacir): `/materiais/<mesmo-nome>/`
+
+## Ainda externos
+Nenhum material cadastrado na página PEI. A cópia do Chronos é a oficial: edite só ela.
+(Ao copiar de hospedagem externa, remova a faixa/comentário que o Netlify injeta no HTML.)

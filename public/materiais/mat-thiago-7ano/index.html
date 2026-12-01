@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missão 11 – Área e perímetro</title>
+<style>
+  :root{
+    --fundo:#e9eef7; --escuro:#2b2f3a; --texto:#1f2430;
+    --vermelho:#e63946; --amarelo:#ffc700; --verde:#2fbf4a; --verdeesc:#1f8a35; --azul:#2f6bff; --azulesc:#1e46b3;
+    --vaz:#f3f6fb; --lousa:#1f3b2f; --giz:#f5f5ea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);
+    font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5}
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+  p{margin:0 0 10px}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible{outline:4px solid var(--amarelo);outline-offset:2px}
+  [hidden]{display:none!important}
+
+  .topo{background:var(--escuro);color:#fff;padding:12px 14px 14px;position:relative;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:24px 24px}
+  .topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;
+    background:linear-gradient(90deg,var(--vermelho) 0 25%,var(--amarelo) 25% 50%,var(--verde) 50% 75%,var(--azul) 75%)}
+  .topo .wrap{padding:0}
+  .prof{font-size:.88rem;font-weight:700;opacity:.9}
+  .topo h1{margin:2px 0 0;font-size:1.45rem;line-height:1.15}
+
+  .aviso{background:#fff6d6;border:4px solid var(--amarelo);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.98rem;color:#4a3b00}
+  .aviso b{color:#a32100}
+
+  /* Barra de navegação fixa */
+  .nav{position:sticky;top:0;z-index:20;background:var(--fundo);padding:8px 0;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;align-items:center}
+  .nbtn{border:3px solid var(--escuro);background:#fff;color:var(--escuro);border-radius:10px;font-weight:800;padding:8px 6px;min-height:46px;box-shadow:0 3px 0 rgba(43,47,58,.3)}
+  .nbtn.on{background:var(--escuro);color:#fff}
+  .onde{font-weight:800;text-align:right;font-size:.95rem}
+
+  .card{background:#fff;border:4px solid var(--escuro);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 6px 0 rgba(43,47,58,.3)}
+  .card h2{margin:0 0 8px;font-size:1.3rem}
+  .card h3{margin:14px 0 8px;font-size:1.05rem;color:var(--azulesc)}
+  .card h3:first-child{margin-top:0}
+  .grande{font-size:1.1rem;font-weight:700}
+
+  .btn{display:block;width:100%;border:none;border-radius:10px;background:var(--azul);color:#fff;font-weight:800;
+    padding:14px;min-height:54px;margin-top:12px;box-shadow:0 5px 0 var(--azulesc)}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--azulesc)}
+  .btn:disabled{opacity:.45;box-shadow:none}
+  .btn.verde{background:var(--verde);box-shadow:0 5px 0 var(--verdeesc)}
+  .btn.claro{background:#fff;color:var(--escuro);border:4px solid var(--escuro);box-shadow:0 4px 0 rgba(43,47,58,.3)}
+  .btn.pulsa{animation:pulsa 1.3s infinite}
+  @keyframes pulsa{50%{transform:scale(1.03)}}
+
+  /* Menu em blocos */
+  .tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:3px solid var(--escuro);background:var(--vaz);color:var(--texto);
+    border-radius:10px;padding:8px 10px;min-height:56px;margin-bottom:8px;font-weight:800;box-shadow:0 3px 0 rgba(43,47,58,.25)}
+  .tile:disabled{opacity:.5;box-shadow:none}
+  .tile i{flex:none;width:38px;height:38px;border-radius:6px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+  .tile span{flex:1}
+  .tile em{font-style:normal;color:var(--verdeesc);font-size:1.3rem}
+  .b1{background:var(--verde)} .b2{background:var(--amarelo);color:#5a4500!important} .b3{background:var(--vermelho)} .b4{background:var(--azul)} .b5{background:var(--escuro)}
+
+  .passos-uso{display:grid;gap:10px;margin:10px 0}
+  .uso{display:flex;gap:12px;align-items:flex-start;background:var(--vaz);border:3px solid var(--escuro);border-radius:10px;padding:10px 12px}
+  .uso i{flex:none;width:34px;height:34px;border-radius:6px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+  .uso p{margin:0;font-size:1rem}
+
+  /* ---- Professor + quadro ---- */
+  .professor{display:flex;gap:10px;align-items:flex-start}
+  .avatar{flex:none;width:54px;height:54px;border-radius:10px;background:var(--azul);color:#fff;display:grid;place-items:center;
+    font-weight:800;font-size:.72rem;text-align:center;line-height:1.1;box-shadow:inset 0 -5px 0 var(--azulesc)}
+  .fala{position:relative;flex:1;background:#fff;border:3px solid var(--escuro);border-radius:12px;padding:10px 12px;font-size:1.02rem;min-height:70px;white-space:pre-line}
+  .fala::before{content:"";position:absolute;left:-12px;top:16px;border:9px solid transparent;border-right-color:var(--escuro);border-left:0}
+  .quadro{margin-top:12px;background:var(--lousa);border:7px solid #8b5e34;border-radius:10px;padding:10px 12px;color:var(--giz);
+    font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive}
+  .figura{background:rgba(255,255,255,.08);border-radius:8px;padding:4px;text-align:center}
+  .giz{margin-top:8px;font-size:1.1rem;line-height:1.8;min-height:30px}
+  .giz .l{margin:0;animation:giz .3s ease-out}
+  .giz .t{color:#ffe27a} .giz .r{color:#9bd3ff;font-weight:700} .giz .x{color:#ffb0a8}
+  @keyframes giz{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  .ctrl{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+  .passo{font-size:.9rem;font-weight:800;text-align:center;margin-top:8px;color:#5b6475}
+
+  /* ---- Blocos com pinos ---- */
+  .grade{display:grid;gap:3px;margin:6px auto;max-width:100%}
+  .cell{aspect-ratio:1;background:var(--vaz);border:3px solid #c3cbe0;border-radius:6px;position:relative;transition:transform .15s,filter .15s}
+  .cell.f,.cell.junto{border-color:rgba(0,0,0,.25);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+  .cell.f{background-color:var(--verde)}
+  .cell.junto{background-color:var(--amarelo)}
+  .cell.f::after,.cell.junto::after,.cell.h::after{content:"";position:absolute;left:50%;top:36%;width:34%;height:34%;transform:translate(-50%,-50%);
+    border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .cell.h{background:linear-gradient(135deg,var(--verde) 50%,var(--vaz) 50%);border-color:rgba(0,0,0,.25)}
+  .cell.h::after{left:34%;top:34%}
+  .cell.dest{outline:4px solid #fff;outline-offset:1px;transform:scale(1.1);z-index:1;filter:brightness(1.25)}
+  .cell.v{visibility:hidden}
+  .contorno{outline:6px solid var(--vermelho);outline-offset:3px}
+
+  /* ---- Questões ---- */
+  .qcab{display:inline-block;background:var(--amarelo);border:3px solid var(--escuro);border-radius:8px;padding:2px 10px;font-weight:800;margin-bottom:8px}
+  .lembre{font-size:.95rem;font-weight:700;color:var(--azulesc);margin-bottom:6px}
+  .enun{font-weight:700;font-size:1.06rem}
+  .alts{display:grid;gap:8px;margin:10px 0}
+  .alt{text-align:left;border:4px solid #c3cbe0;background:#fff;color:var(--texto);border-radius:10px;padding:10px 12px;min-height:54px;font-weight:700}
+  .alt.dest{border-color:var(--azul);background:#e8eeff}
+  .alt.certa{border-color:var(--verdeesc);background:#e3f6e4}
+  .alt.errada{border-color:var(--vermelho);background:#fdeaea;opacity:.75;animation:treme .3s}
+  @keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .fb{min-height:30px;margin:6px 0;font-weight:800}
+  .fb.ok{color:var(--verdeesc)} .fb.no{color:#b45309}
+
+  .marque{margin-top:12px;background:#e3f6e4;border:4px solid var(--verdeesc);border-radius:12px;padding:12px 14px}
+  .marque .letra{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:8px;background:var(--verde);color:#fff;font-weight:800;font-size:1.6rem;
+    box-shadow:inset 0 -5px 0 rgba(0,0,0,.25);margin-right:10px;vertical-align:middle}
+  .marque p{margin:6px 0 0;font-size:.97rem}
+
+  /* ---- Rascunho final ---- */
+  .rascunho{background:#fffbe6;border:4px solid var(--amarelo);border-radius:12px;padding:12px 14px;
+    background-image:repeating-linear-gradient(transparent 0 31px,#e8dfae 31px 32px)}
+  .rascunho h3{font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:var(--escuro);margin:0 0 6px}
+  .rasc{display:flex;gap:10px;align-items:center;padding:6px 0}
+  .rasc .letra{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--verde);color:#fff;font-weight:800;font-size:1.5rem;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+  .rasc p{margin:0;font-size:.97rem}
+
+  .bloco{position:fixed;top:-30px;width:16px;height:16px;border-radius:3px;pointer-events:none;animation:cai 1.2s ease-in forwards;z-index:50;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+  @keyframes cai{to{transform:translateY(110vh) rotate(300deg);opacity:.2}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bloco{display:none}}
+
+  .assina{margin-top:16px;text-align:center;font-weight:800}
+  .assina small{display:block;font-weight:500}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <div class="prof">Professor Thiago · Licenciado em Matemática</div>
+    <h1>Missão 11 · Área e perímetro</h1>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="aviso">
+    <b>Atenção:</b> a tarefa deve ser <b>respondida na Plataforma do Futuro</b> (aba Tarefas). É lá que vale nota! Aqui o professor explica o conteúdo.
+  </div>
+
+  <nav class="nav" aria-label="Navegação">
+    <button class="nbtn" id="nMenu" type="button">Menu</button>
+    <button class="nbtn" id="nUso" type="button">Como usar</button>
+    <div class="onde" id="onde"></div>
+  </nav>
+
+  <main id="tela"></main>
+
+  <div class="assina">Professor Thiago<small>Licenciado em Matemática</small></div>
+</div>
+
+<script>
+(function(){
+  var tela=document.getElementById('tela');
+  var L='ABCD';
+  var feito={};                      /* guarda o que o aluno já concluiu */
+  var ORDEM=['l1','l2','l3','l4','q1','q2','q3','q4','r'];
+  var atual='menu';
+
+  function rola(el){ if(el && el.scrollIntoView){ el.scrollIntoView({behavior:'smooth',block:'nearest'}); } }
+
+  function celebra(){
+    var cores=['#e63946','#ffc700','#2fbf4a','#2f6bff'];
+    for(var i=0;i<16;i++){
+      var s=document.createElement('span');
+      s.className='bloco'; s.style.background=cores[i%4];
+      s.style.left=(Math.random()*95)+'vw';
+      s.style.animationDelay=(Math.random()*.4)+'s';
+      document.body.appendChild(s);
+      (function(x){setTimeout(function(){x.remove()},1800)})(s);
+    }
+  }
+
+  function grade(rows,tam){
+    var g=document.createElement('div');
+    g.className='grade';
+    g.style.gridTemplateColumns='repeat('+rows[0].length+',1fr)';
+    g.style.width=Math.min(rows[0].length*(tam||54),340)+'px';
+    var cells=[];
+    rows.forEach(function(r){
+      r.split('').forEach(function(ch){
+        var c=document.createElement('div');
+        c.className='cell';
+        if(ch==='h')c.classList.add('h');
+        else if(ch==='.')c.classList.add('v');
+        else c.classList.add('f');
+        g.appendChild(c); cells.push(c);
+      });
+    });
+    g.cells=cells; g.cols=rows[0].length;
+    return g;
+  }
+
+  /* botões ao terminar uma lição/questão: seguir + voltar ao menu */
+  function fechamento(box,chave,rotuloProx){
+    feito[chave]=true;
+    if(box.querySelector('.prox')) return;
+    var i=ORDEM.indexOf(chave), prox=ORDEM[i+1];
+    if(prox){
+      var b=document.createElement('button');
+      b.type='button'; b.className='btn verde pulsa prox';
+      b.textContent=rotuloProx; b.onclick=function(){ir(prox)};
+      box.appendChild(b);
+    }
+    var m=document.createElement('button');
+    m.type='button'; m.className='btn claro'; m.id='voltaMenu'; m.textContent='Voltar ao menu';
+    m.onclick=function(){ir('menu')};
+    box.appendChild(m);
+    celebra();
+  }
+
+  /* =========================================================
+     EXPLICADOR: o professor fala (balão) e o quadro acompanha
+     ========================================================= */
+  function aplica(st,g){
+    g.cells.forEach(function(c){c.classList.remove('dest')});
+    switch(st.a){
+      case 'inteiros':
+        g.cells.forEach(function(c){ if(c.classList.contains('f')) c.classList.add('dest'); }); break;
+      case 'metades':
+        g.cells.forEach(function(c){ if(c.classList.contains('h')) c.classList.add('dest'); }); break;
+      case 'junta':
+        g.cells.forEach(function(c){ if(c.classList.contains('h')){c.classList.remove('h');c.classList.add('junto','dest');} }); break;
+      case 'contorno':
+        g.classList.add('contorno'); break;
+      case 'tudo':
+        g.cells.forEach(function(c){ if(!c.classList.contains('v')) c.classList.add('dest'); }); break;
+    }
+  }
+
+  function explicador(box,cfg,fim){
+    var N=cfg.steps.length, n=0, terminou=false;
+    box.innerHTML=
+      '<div class="professor"><div class="avatar">Prof.<br>Thiago</div><div class="fala" id="fala" aria-live="polite"></div></div>'+
+      '<div class="quadro"><div class="figura" id="figura"></div><div class="giz" id="giz"></div></div>'+
+      '<div class="passo" id="pas"></div>'+
+      '<div class="ctrl"><button class="btn claro" id="vol" type="button">Voltar</button><button class="btn" id="prox" type="button">Próximo</button></div>';
+    var fala=box.querySelector('#fala'), fig=box.querySelector('#figura'), giz=box.querySelector('#giz');
+    var bv=box.querySelector('#vol'), bp=box.querySelector('#prox'), pas=box.querySelector('#pas');
+
+    function render(i){
+      var g=grade(cfg.rows,44);
+      fig.innerHTML=''; fig.appendChild(g); giz.innerHTML='';
+      for(var k=0;k<=i;k++){
+        var st=cfg.steps[k];
+        aplica(st,g);
+        (st.e||[]).forEach(function(linha){ var p=document.createElement('p'); p.className='l '+linha[1]; p.textContent=linha[0]; giz.appendChild(p); });
+      }
+      fala.textContent=cfg.steps[i].f;
+      pas.textContent='Passo '+(i+1)+' de '+N;
+      bv.disabled=(i===0);
+      bp.hidden=(i===N-1);
+      if(cfg.onStep) cfg.onStep(cfg.steps[i],i);
+      if(i===N-1 && !terminou){terminou=true; fim();}
+    }
+    bp.onclick=function(){ if(n<N-1){n++; render(n);} };
+    bv.onclick=function(){ if(n>0){n--; render(n);} };
+    render(0);
+  }
+
+  /* ---------- Menu principal ---------- */
+  var TIT_LIC=['Área','Metades','Perímetro × Área','Unidades'];
+  var TIT_Q=['O quadrinho mede...','Inteiros e metades','O que é a área','Unidade da área'];
+
+  function menu(box){
+    function tile(chave,cor,num,texto,off){
+      return '<button class="tile" type="button" data-go="'+chave+'"'+(off?' disabled':'')+'><i class="'+cor+'">'+num+'</i><span>'+texto+'</span>'+(feito[chave]?'<em>✓</em>':'')+'</button>';
+    }
+    var h='<div class="card"><h2>Menu</h2>'+
+      '<p>Aprenda a medir o espaço de uma figura: <b>área, metades, perímetro e unidades</b>. É isso que cai na tarefa.</p>'+
+      tile('como','b5','?','Como usar este material')+
+      '<h3>Aprender (3 passos cada)</h3>';
+    TIT_LIC.forEach(function(t,i){ h+=tile('l'+(i+1),['b1','b2','b3','b4'][i],i+1,t); });
+    h+='<h3>Questões da tarefa</h3>';
+    TIT_Q.forEach(function(t,i){ h+=tile('q'+(i+1),'b5',i+1,'Questão '+(i+1)+' · '+t); });
+    var tudo=feito.q1&&feito.q2&&feito.q3&&feito.q4;
+    h+='<h3>No final</h3>'+tile('r','b3','✎','Meu rascunho'+(tudo?'':' (abre depois das 4 questões)'),!tudo)+'</div>';
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('[data-go]'),function(b){ b.onclick=function(){ir(b.dataset.go)}; });
+  }
+
+  /* ---------- Como usar (modo instruções) ---------- */
+  function como(box){
+    box.innerHTML=
+      '<div class="card"><h2>Como usar este material</h2>'+
+      '<div class="passos-uso">'+
+      '<div class="uso"><i class="b1">1</i><p><b>Escolha no Menu.</b> Você pode aprender as lições ou ir direto às questões.</p></div>'+
+      '<div class="uso"><i class="b2">2</i><p><b>Nas lições,</b> toque em <b>Próximo</b>. São só 3 passos, com o professor explicando no quadro.</p></div>'+
+      '<div class="uso"><i class="b3">3</i><p><b>Nas questões,</b> tente responder. Se errar, você vê o porquê. Toque em <b>Ouvir a explicação</b> para entender.</p></div>'+
+      '<div class="uso"><i class="b4">4</i><p><b>No final,</b> abra o <b>Meu rascunho</b> e responda na <b>Plataforma do Futuro</b>.</p></div>'+
+      '</div>'+
+      '<div class="aviso" style="margin:10px 0 0"><b>Lembre:</b> o que vale nota é a resposta na Plataforma do Futuro, aba Tarefas.</div>'+
+      '<button class="btn verde" id="irMenu" type="button">Ir para o Menu</button></div>';
+    box.querySelector('#irMenu').onclick=function(){ir('menu')};
+  }
+
+  /* ---------- Lições (3 passos) ---------- */
+  var LICOES=[
+    {titulo:'Lição 1 · Área',
+     rows:['xxxx','xxxx','xxxx'],
+     steps:[
+       {f:'Área é o espaço de dentro da figura. Cada quadrinho é 1 unidade de área.\nPense no piso do quarto: se cabem 20 pisos, a área é 20 pisos.',a:'tudo',e:[['Área = nº de quadrinhos','t']]},
+       {f:'Vamos contar: são 3 linhas com 4 quadrinhos cada.\n4 + 4 + 4 = 12. Mais rápido: 4 × 3 = 12.',e:[['4 + 4 + 4 = 12',''],['4 × 3 = 12','']]},
+       {f:'Então a área é 12 quadrinhos. Lembre: área é quantos quadrinhos cobrem a figura.',a:'tudo',e:[['Área = 12 quadrinhos','r']]}
+     ]},
+    {titulo:'Lição 2 · Metades',
+     rows:['fffh','ffh.','hh..'],
+     steps:[
+       {f:'Às vezes o quadrinho vem cortado ao meio.\nA regra é: 2 metades formam 1 inteiro.',a:'metades',e:[['2 metades = 1 inteiro','t']]},
+       {f:'Aqui são 5 inteiros e 4 metades. As 4 metades formam 2 inteiros.\n5 + 2 = 7.',a:'junta',e:[['Inteiros: 5',''],['Metades: 4 → 2 inteiros',''],['5 + 2 = 7','']]},
+       {f:'Cuidado: contar cada metade como 1 inteiro daria 9, e isso está errado.\nA área é 7 quadrinhos.',e:[['5 + 4 = 9  ✗','x'],['Área = 7 quadrinhos','r']]}
+     ]},
+    {titulo:'Lição 3 · Perímetro × Área',
+     rows:['xxxxx','xxxxx','xxxxx'],
+     steps:[
+       {f:'Imagine um terreno de 5 m por 3 m. O perímetro é o contorno: a cerca em volta.\nSomamos os lados: 5 + 3 + 5 + 3 = 16 m.',a:'contorno',e:[['Perímetro = cerca','t'],['5 + 3 + 5 + 3 = 16 m','']]},
+       {f:'A área é o que fica dentro: a grama.\nContamos os quadrinhos: 5 × 3 = 15.',a:'tudo',e:[['Área = grama','t'],['5 × 3 = 15 quadrinhos','']]},
+       {f:'Não misture: 16 é da cerca e 15 é da grama.',e:[['Perímetro = 16 m · Área = 15 quadrinhos','r']]}
+     ]},
+    {titulo:'Lição 4 · Unidades',
+     rows:['xxxxx','xxxxx','xxxxx'],
+     steps:[
+       {f:'A cerca é uma linha, e linha se mede em metros: m. Por isso o perímetro é 16 m.',a:'contorno',e:[['Linha → m','t']]},
+       {f:'Cada quadrinho tem 1 m por 1 m, ou seja, 1 m².\nComo são 15 quadrinhos, a área é 15 m².',a:'tudo',e:[['1 m × 1 m = 1 m²',''],['Área = 15 m²','']]},
+       {f:'O ² mostra que a área tem 2 medidas. (m³ é de volume, não é o nosso caso.)\nLinha mede com m, e área mede com m².',e:[['Linha → m · Área → m²','r']]}
+     ]}
+  ];
+
+  function licao(n){
+    var cfg=LICOES[n-1];
+    return function(box){
+      box.innerHTML='<div class="card"><span class="qcab">Lição '+n+' de 4</span><h2>'+cfg.titulo+'</h2><div id="exp"></div></div>';
+      var card=box.firstChild;
+      explicador(box.querySelector('#exp'),{rows:cfg.rows,steps:cfg.steps},function(){
+        fechamento(card,'l'+n,(n===4)?'Ir para as questões':'Próxima lição');
+      });
+    };
+  }
+
+  /* ---------- Questões ---------- */
+  var QS=[
+    {lic:1,enun:'Ao determinar o espaço de uma figura por contagem em uma malha quadriculada, o “quadrinho” da malha funciona como uma unidade de medida de...',
+     alts:['área.','perímetro.','capacidade.','comprimento.'],c:0,
+     curto:[null,
+       'perímetro é o contorno, não o espaço de dentro.',
+       'capacidade é quanto líquido cabe, em litros.',
+       'comprimento mede uma linha, não o espaço.'],
+     rows:['xxx','xxx'],
+     explica:{f:'A pergunta quer saber: o que o quadrinho da malha mede? Ele mede o espaço de dentro da figura, e isso é a área.\nCada quadrinho é 1 unidade de área.',a:'tudo',e:[['Quadrinho = unidade de ÁREA','r']]},
+     certaTxt:'Então a resposta correta é a letra A: área.'},
+    {lic:2,enun:'Ao determinar a área de uma figura em malha quadrada que cobre os quadrados completamente ou pela metade, a área deve ser calculada ao se contabilizar quadrados inteiros e...',
+     alts:['ignorar as metades.','somar cada metade como se fosse 1 inteiro.','somar as unidades formadas pelas metades.','multiplicar por quantos meios quadrinhos existem.'],c:2,
+     curto:['ignorar as metades deixa a área menor (daria 5, e o certo é 7).',
+       'contar cada metade como 1 dá 9, e o certo é 7.',
+       null,
+       'metades se juntam de 2 em 2, e não se multiplicam.'],
+     rows:['fffh','ffh.','hh..'],
+     explica:{f:'A regra: 2 metades formam 1 inteiro. Aqui são 5 inteiros e 4 metades, que formam 2 inteiros.\n5 + 2 = 7. Ou seja, somamos as unidades formadas pelas metades.',a:'junta',e:[['2 metades = 1 inteiro','t'],['5 + 2 = 7','r']]},
+     certaTxt:'Então a resposta correta é a letra C: somar as unidades formadas pelas metades.'},
+    {lic:3,enun:'A área de uma figura plana desenhada em uma malha quadriculada representa a...',
+     alts:['medida da linha que forma o contorno da figura.','quantidade de lados ou segmentos de reta da figura.','soma da medida do comprimento e da largura da figura.','quantidade de quadrinhos que cobrem a superfície da figura.'],c:3,
+     curto:['isso é o perímetro (a cerca), e não a área.',
+       'contar lados não mede espaço.',
+       'somar dá 5 + 3 = 8, e a área é 15 (5 × 3).',
+       null],
+     rows:['xxxxx','xxxxx','xxxxx'],
+     explica:{f:'A linha vermelha é o contorno, o perímetro. A área é o que está dentro: a quantidade de quadrinhos que cobrem a figura.\nAqui, 5 × 3 = 15.',a:'contorno',e:[['Contorno = perímetro','t'],['Área = 5 × 3 = 15 quadrinhos','r']]},
+     certaTxt:'Então a resposta correta é a letra D: a quantidade de quadrinhos que cobrem a superfície.'},
+    {lic:4,enun:'Ao medir um terreno retangular em uma malha quadriculada, a unidade de medida usada para a área é diferente da unidade usada para o perímetro. Conceitualmente, a unidade de medida da área é...',
+     alts:['linear (representada por m ou cm).','cúbica (representada por m³ ou cm³).','quadrática (representada por m² ou cm²).','dimensional (representada por um número sem unidade).'],c:2,
+     curto:['m e cm medem linhas, como o perímetro.',
+       'm³ e cm³ medem volume (3 medidas), e a área tem 2.',
+       null,
+       'toda medida precisa de unidade: o certo é 15 m².'],
+     rows:['xxxxx','xxxxx','xxxxx'],
+     explica:{f:'O perímetro é uma linha: 16 m, unidade linear.\nA área é feita de quadrinhos de 1 m por 1 m: 15 m². Por isso a unidade da área é quadrática.',a:'tudo',e:[['Perímetro: 16 m (linear)','t'],['Área: 15 m² (quadrática)','r']]},
+     certaTxt:'Então a resposta correta é a letra C: quadrática, m² ou cm².'}
+  ];
+
+  function questao(n){
+    var q=QS[n-1];
+    return function(box){
+      var ok=false;
+      var alts=''; q.alts.forEach(function(t,k){alts+='<button class="alt" type="button" data-k="'+k+'">'+L[k]+') '+t+'</button>'});
+      box.innerHTML=
+        '<div class="card"><span class="qcab">Questão '+n+' de 4</span>'+
+        '<div class="lembre">Lembre da Lição '+q.lic+'</div>'+
+        '<p class="enun">'+q.enun+'</p>'+
+        '<div class="alts">'+alts+'</div>'+
+        '<div class="fb" aria-live="polite"></div>'+
+        '<button class="btn claro" id="be" type="button">Ouvir a explicação do professor</button>'+
+        '<div id="exp" hidden></div><div id="fimq"></div></div>';
+      var card=box.firstChild, fb=box.querySelector('.fb'), be=box.querySelector('#be'), exp=box.querySelector('#exp');
+      var botoes=[].slice.call(box.querySelectorAll('.alt'));
+
+      function acertou(){
+        ok=true;
+        botoes.forEach(function(b){b.disabled=true; if(+b.dataset.k===q.c)b.classList.add('certa')});
+      }
+      botoes.forEach(function(b){
+        b.onclick=function(){
+          if(ok) return;
+          var k=+b.dataset.k;
+          if(k===q.c){fb.className='fb ok'; fb.textContent='Correto! Ouça a explicação para entender o porquê.'; acertou();}
+          else {b.classList.add('errada'); b.disabled=true; fb.className='fb no'; fb.textContent='Não é essa: '+q.curto[k]+' Tente outra.';}
+        };
+      });
+
+      /* 3 passos: raciocínio, por que as outras não, resposta certa */
+      var outras='Por que as outras não?';
+      q.alts.forEach(function(t,k){ if(k!==q.c) outras+='\n'+L[k]+') '+q.curto[k]; });
+      var steps=[
+        q.explica,
+        {f:outras,erradas:true},
+        {f:q.certaTxt+'\nPode marcar na Plataforma do Futuro.',certa:true}
+      ];
+
+      be.onclick=function(){
+        be.hidden=true; exp.hidden=false;
+        explicador(exp,{
+          rows:q.rows, steps:steps,
+          onStep:function(st){
+            botoes.forEach(function(b){b.classList.remove('dest')});
+            if(st.erradas) botoes.forEach(function(b,k){ if(k!==q.c) b.classList.add('dest'); });
+            if(st.certa) botoes[q.c].classList.add('certa');
+          }
+        },function(){
+          if(!ok){ fb.className='fb ok'; fb.textContent='A resposta é a letra '+L[q.c]+'.'; acertou(); }
+          var m=document.createElement('div'); m.className='marque';
+          m.innerHTML='<span class="letra">'+L[q.c]+'</span><b>Alternativa correta: '+L[q.c]+') '+q.alts[q.c]+'</b>'+
+            '<p>Marque a letra <b>'+L[q.c]+'</b> na Plataforma do Futuro (aba Tarefas).</p>';
+          box.querySelector('#fimq').appendChild(m);
+          fechamento(card,'q'+n,(n===4)?'Ver o meu rascunho':'Próxima questão');
+          rola(m);
+        });
+        rola(exp);
+      };
+    };
+  }
+
+  /* ---------- Rascunho final ---------- */
+  var RASC=[
+    'o quadrinho mede o espaço de dentro: área.',
+    'inteiros + as metades juntadas de 2 em 2.',
+    'área = quantos quadrinhos cobrem a superfície.',
+    'a área se mede em m² ou cm² (quadrática).'
+  ];
+  function rascunho(box){
+    var h='';
+    QS.forEach(function(q,i){
+      h+='<div class="rasc"><span class="letra">'+L[q.c]+'</span><p><b>Questão '+(i+1)+':</b> '+RASC[i]+'</p></div>';
+    });
+    box.innerHTML=
+      '<div class="card"><h2>Você chegou até aqui</h2>'+
+      '<p class="grande">Você concluiu os conceitos: área, metades, perímetro e unidades.</p>'+
+      '<p>Este é o seu rascunho. Use-o para conferir o que você entendeu. Depois, com calma, marque as alternativas na <b>Plataforma do Futuro</b>.</p>'+
+      '<div class="rascunho"><h3>Meu rascunho</h3>'+h+'</div>'+
+      '<div class="aviso" style="margin:12px 0 0"><b>Lembre:</b> abra a aba <b>Tarefas</b> e responda lá. É lá que vale nota. Confira cada resposta antes de enviar.</div>'+
+      '<button class="btn claro" id="de" type="button">Voltar ao menu</button></div>';
+    box.querySelector('#de').onclick=function(){ir('menu')};
+    celebra();
+  }
+
+  var TELAS={menu:menu,como:como,
+    l1:licao(1),l2:licao(2),l3:licao(3),l4:licao(4),
+    q1:questao(1),q2:questao(2),q3:questao(3),q4:questao(4),r:rascunho};
+
+  function onde(){
+    var t='Menu';
+    if(atual==='como') t='Como usar';
+    else if(atual[0]==='l') t='Lição '+atual[1];
+    else if(atual[0]==='q') t='Questão '+atual[1];
+    else if(atual==='r') t='Meu rascunho';
+    document.getElementById('onde').textContent=t;
+    document.getElementById('nMenu').classList.toggle('on',atual==='menu');
+    document.getElementById('nUso').classList.toggle('on',atual==='como');
+  }
+  function ir(chave){
+    atual=chave; tela.innerHTML=''; TELAS[chave](tela); onde(); window.scrollTo({top:0});
+  }
+  document.getElementById('nMenu').onclick=function(){ir('menu')};
+  document.getElementById('nUso').onclick=function(){ir('como')};
+  ir('menu');
+})();
+</script>
+</body>
+</html>
+

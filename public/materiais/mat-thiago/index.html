@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orientação de Estudos de Matemática</title>
+<style>
+  :root{--tinta:#1b2559;--papel:#f4f6ff;--marca:#ffd23f;--direta:#0b8a6a;--inversa:#c2410c;--linha:#c9d3f5;--texto:#222a4d;--lousa:#1f3b2f;--giz:#f5f5ea}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--papel);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px 50px}
+  p{margin:0 0 10px}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
+
+  .topo{background:var(--tinta);color:#fff;padding:16px 14px 12px}
+  .topo .wrap{padding:0}
+  .prof{font-size:.9rem;opacity:.9}
+  .topo h1{margin:4px 0 0;font-size:1.35rem;line-height:1.2}
+
+  .aviso{background:#fff3cd;border:3px solid var(--marca);border-radius:12px;padding:10px 12px;margin:12px 0;color:#4a3b00;font-size:.98rem}
+  .aviso b{color:#7a2e00}
+
+  .tabs{position:sticky;top:0;z-index:10;background:var(--papel);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0}
+  .tab{border:3px solid var(--tinta);background:#fff;color:var(--tinta);border-radius:12px;padding:8px 6px;min-height:58px;font-weight:800;line-height:1.2}
+  .tab small{display:block;font-weight:600;font-size:.78rem}
+  .tab[aria-selected=true]{background:var(--tinta);color:#fff}
+  .tab[aria-selected=true] small{color:var(--marca)}
+
+  h2{font-size:1.3rem;margin:16px 0 8px;color:var(--tinta)}
+  .card{background:#fff;border:2px solid var(--linha);border-radius:14px;padding:14px;margin:12px 0}
+  .gancho{background:var(--marca);border:none;color:var(--tinta);font-size:1.08rem}
+  .duas{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:640px){.duas{grid-template-columns:1fr 1fr}}
+  .c-dir{border-color:var(--direta)} .c-dir h3{color:var(--direta)}
+  .c-inv{border-color:var(--inversa)} .c-inv h3{color:var(--inversa)}
+  h3{margin:0 0 6px;font-size:1.1rem}
+
+  .valor{font-size:1.25rem;font-weight:800}
+  input[type=range]{width:100%;height:34px;accent-color:var(--direta)}
+  .barra{height:22px;background:var(--papel);border-radius:99px;overflow:hidden;margin:6px 0}
+  .barra>div{height:100%;background:var(--direta);border-radius:99px;transition:width .15s}
+  .estrada{position:relative;height:44px;border-bottom:4px dashed #999;margin:8px 0 12px}
+  .carro{position:absolute;bottom:0;font-size:2rem;transition:left .15s;transform:scaleX(-1)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+  .chip{border:2px solid var(--inversa);background:#fff;color:var(--inversa);border-radius:99px;min-width:48px;min-height:46px;padding:0 14px;font-weight:800}
+  .chip[aria-pressed=true]{background:var(--inversa);color:#fff}
+  .pizza{font-size:1.7rem;line-height:1.3;word-break:break-all;min-height:44px}
+  .regra{background:var(--papel);border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:700}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.2}
+  .frac>span:first-child{border-bottom:2px solid currentColor;padding:0 6px}
+  .frac>span:last-child{padding:0 6px}
+
+  .magica{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .mg{border-radius:12px;padding:10px;color:#fff;font-weight:700;text-align:center}
+  .mg.d{background:var(--direta)} .mg.i{background:var(--inversa)}
+  .mg span{display:block;font-size:1.6rem}
+  .passos3{display:grid;gap:8px}
+  .p3{display:flex;gap:10px;align-items:center;background:var(--papel);border-radius:12px;padding:10px}
+  .p3 span{font-size:1.8rem}
+
+  .btn{display:block;width:100%;border:none;border-radius:12px;background:var(--tinta);color:#fff;font-weight:800;padding:14px;min-height:52px;margin-top:10px}
+  .btn.sec{background:#fff;color:var(--tinta);border:3px solid var(--tinta)}
+  .btn.verde{background:var(--direta)}
+  .btn.pulsa{animation:pulsa 1.2s infinite}
+  @keyframes pulsa{50%{transform:scale(1.03)}}
+
+  .qcab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .dots{display:flex;gap:6px}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--linha)}
+  .dot.now{background:var(--marca);outline:2px solid var(--tinta)}
+  .dot.done{background:var(--direta)}
+  .enun{font-weight:700;font-size:1.05rem}
+  .tb{border-collapse:collapse;width:100%;margin:6px 0;text-align:center}
+  .tb th,.tb td{border:1px solid var(--linha);padding:6px}
+  .tb th{background:var(--papel)}
+  .badge{border-radius:99px;padding:5px 12px;font-weight:800;font-size:.92rem;text-align:center;color:#fff;margin:6px 0 10px}
+  .badge.direta{background:var(--direta)} .badge.inversa{background:var(--inversa)}
+  .alts{display:grid;gap:8px}
+  .alt{text-align:left;border:3px solid var(--linha);background:#fff;color:var(--texto);border-radius:12px;padding:10px 12px;min-height:50px;font-weight:600}
+  .alt.certa{border-color:var(--direta);background:#e6f8f1}
+  .alt.errada{border-color:var(--inversa);background:#fdeee6;opacity:.7;animation:treme .3s}
+  @keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .fb{min-height:28px;margin:8px 0;font-weight:800}
+  .fb.ok{color:var(--direta)} .fb.no{color:var(--inversa)}
+  .dica{background:#fff9de;border-left:5px solid var(--marca);padding:8px 10px;border-radius:0 8px 8px 0;font-size:.97rem}
+
+  .lousa{margin-top:10px;background:var(--lousa);color:var(--giz);border:6px solid #8b5e34;border-radius:10px;padding:10px 14px;
+    font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;font-size:1.1rem;line-height:1.9}
+  .lousa .l{margin:0;animation:giz .3s ease-out}
+  .lousa .t{color:#ffe27a} .lousa .r{color:#9bd3ff}
+  @keyframes giz{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  [hidden]{display:none!important}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  .fimcard{text-align:center;padding:20px}
+  .fimcard .big{font-size:3rem}
+  .fimcard h2{margin:6px 0}
+  .assina{margin-top:18px;text-align:center;font-weight:800;color:var(--tinta)}
+  .assina small{display:block;font-weight:500}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <div class="prof">Professor Thiago · Licenciado em Matemática</div>
+    <h1>Orientação de Estudos de Matemática</h1>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="aviso">
+    <b>⚠️ Tarefa na Plataforma do Futuro:</b> as perguntas devem ser <b>respondidas lá</b>, porque é lá que vale nota. Aqui você só entende <b>como chegar ao resultado</b>.
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Partes">
+    <button class="tab" role="tab" id="tab1" aria-selected="true">PARTE 1<small>Direta e inversa</small></button>
+    <button class="tab" role="tab" id="tab2" aria-selected="false">PARTE 2<small>Regra de três</small></button>
+  </nav>
+
+  <!-- ================= PARTE 1 ================= -->
+  <section id="parte1" role="tabpanel" aria-labelledby="tab1">
+    <h2>🚀 Parte 1: duas grandezas, duas histórias</h2>
+
+    <div class="card gancho">
+      <b>Corrida de app: R$ 20.</b> Sozinho, você paga R$ 20. Com 1 amigo, R$ 10 cada. Com 4 pessoas, R$ 5 cada. Mais gente, <b>menos</b> cada um paga.
+    </div>
+
+    <div class="duas">
+      <div class="card c-dir">
+        <h3>⬆⬆ Direta</h3>
+        <p>Gasolina a R$ 6 o litro. Arraste:</p>
+        <label for="litros"><span class="valor" id="vLitros">10</span> litros</label>
+        <input type="range" id="litros" min="1" max="40" value="10">
+        <div class="barra"><div id="bGas"></div></div>
+        <p class="valor" id="vPreco">R$ 60</p>
+        <div class="regra">Razão: <span class="frac"><span id="vPreco2">60</span><span id="vLitros2">10</span></span> = 6 <br>sempre igual!</div>
+      </div>
+
+      <div class="card c-inv">
+        <h3>⬆⬇ Inversa</h3>
+        <p>Pizza de 12 fatias. Quantos amigos?</p>
+        <div class="chips" id="chips"></div>
+        <div class="pizza" id="pizza" aria-hidden="true"></div>
+        <p class="valor"><span id="vAmigos">2</span> × <span id="vFatias">6</span> = 12</p>
+        <div class="regra">Produto: amigos × fatias <br>sempre dá 12!</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🧙 Pergunta mágica</h3>
+      <p>“Se uma dobra, o que acontece com a outra?”</p>
+      <div class="magica">
+        <div class="mg d"><span>⬆⬆</span>Dobra também<br>DIRETA<br>(razão)</div>
+        <div class="mg i"><span>⬆⬇</span>Cai pela metade<br>INVERSA<br>(produto)</div>
+      </div>
+    </div>
+
+    <h2>🎯 Agora é com você</h2>
+    <div class="card" id="quiz0"></div>
+  </section>
+
+  <!-- ================= PARTE 2 ================= -->
+  <section id="parte2" role="tabpanel" aria-labelledby="tab2" hidden>
+    <h2>🚗 Parte 2: regra de três na vida real</h2>
+
+    <div class="card gancho">
+      <b>240 km gastam 20 litros.</b> E se a viagem for de 330 km? Em vez de chutar, usamos a <b>regra de três</b>.
+    </div>
+
+    <div class="card c-dir">
+      <h3>Arraste a viagem</h3>
+      <label for="km"><span class="valor" id="vKm">330</span> km</label>
+      <input type="range" id="km" min="30" max="600" step="30" value="330">
+      <div class="estrada"><span class="carro" id="carro">🚗</span></div>
+      <p class="valor">⛽ <span id="vComb">27,5</span> litros</p>
+      <div class="regra">O carro faz <b>12 km por litro</b>, sempre!</div>
+    </div>
+
+    <div class="card">
+      <h3>3 passos</h3>
+      <div class="passos3">
+        <div class="p3"><span>📋</span><div><b>1. Organize</b> a tabela: igual embaixo de igual.</div></div>
+        <div class="p3"><span>❓</span><div><b>2. Pergunte:</b> uma sobe, a outra sobe (direta) ou desce (inversa)?</div></div>
+        <div class="p3"><span>✖️</span><div><b>3. Calcule:</b> direta = multiplica em cruz. Inversa = produto igual.</div></div>
+      </div>
+    </div>
+
+    <h2>🎯 Agora é com você</h2>
+    <div class="card" id="quiz1"></div>
+  </section>
+
+  <div class="assina">Professor Thiago<small>Licenciado em Matemática</small></div>
+</div>
+
+<script>
+(function(){
+  function f(a,b){return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';}
+
+  var DADOS = [
+    [ /* ---------- PARTE 1 ---------- */
+      {enun:'Quando a grandeza A é multiplicada por um número k, e a grandeza B também é multiplicada pelo mesmo número k, qual termo define essa relação?',
+       alts:['Constante.','Proporcional aditiva.','Diretamente proporcional.','Multiplicativa exponencial.','Inversamente proporcional.'],c:2,
+       dica:'As duas multiplicaram pelo mesmo número. Lembre da gasolina.',
+       tab:{rows:[['A','2','6 (×3)'],['B','6','18 (×3)']],tipo:'direta'},
+       passos:[['t','Exemplo: A = 2 e B = 6'],['','Multiplicando por k = 3:'],['','A: 2 × 3 = 6'],['','B: 6 × 3 = 18'],['r','As duas sobem juntas → DIRETA']]},
+      {enun:'Para duas grandezas (A e B) que são inversamente proporcionais, a constante de proporcionalidade (k) que rege a relação é encontrada ao realizar a...',
+       alts:['adição entre A e B.','subtração de A por B.','divisão do total por A.','razão (divisão) de A por B.','multiplicação (produto) de A por B.'],c:4,
+       dica:'Lembre da pizza: amigos × fatias deu sempre 12.',
+       tab:{rows:[['Amigos','2','6 (×3)'],['Fatias','6','2 (÷3)']],tipo:'inversa'},
+       passos:[['t','Pizza de 12 fatias:'],['','2 × 6 = 12'],['','3 × 4 = 12'],['','6 × 2 = 12'],['r','O produto não muda: A × B = k']]},
+      {enun:'Duas grandezas (G1 e G2) são inversamente proporcionais. Sabe-se que quando G1 vale 5 × 2, G2 vale 100. Qual será o valor de G2 quando G1 valer 5 × 4?',
+       alts:['25.','50.','100.','200.','400.'],c:1,
+       dica:'Inversa = produto constante. Primeiro calcule o G1 nas duas situações.',
+       tab:{rows:[['G1','5×2 = 10','5×4 = 20'],['G2','100','?']],tipo:'inversa'},
+       passos:[['t','1º) G1: 5 × 2 = 10 e 5 × 4 = 20'],['t','2º) constante:'],['','10 × 100 = 1000'],['t','3º) nova situação:'],['','20 × G2 = 1000'],['','G2 = '+f(1000,20)+' = 50'],['r','G1 dobrou, G2 caiu pela metade ✔']]},
+      {enun:'Em uma relação de proporcionalidade direta, o número 4 está para 12 assim como o número 5 está para X. Qual é o valor de X?',
+       alts:['3.','13.','15.','20.','60.'],c:2,
+       dica:'“Está para” vira fração. Depois, multiplique em cruz.',
+       tab:{rows:[['','4','5'],['','12','X']],tipo:'direta'},
+       passos:[['t','1º) montar a proporção:'],['',f(4,12)+' = '+f(5,'X')],['t','2º) multiplicar em cruz:'],['','4 · X = 12 · 5 → 4X = 60'],['','X = '+f(60,4)+' = 15'],['r','Conferindo: 4 → 12 é ×3, e 5 × 3 = 15 ✔']]}
+    ],
+    [ /* ---------- PARTE 2 ---------- */
+      {enun:'Um carro percorre 240 km consumindo 20 litros de combustível. Supondo que o consumo se mantenha constante, qual seria o consumo necessário para percorrer 330 km?',
+       alts:['18,0 L.','27,5 L.','29,0 L.','30,0 L.','110,0 L.'],c:1,
+       dica:'Mais km, mais litros. As duas sobem: direta.',
+       tab:{rows:[['Km','240','330'],['Litros','20','X']],tipo:'direta'},
+       passos:[['t','1º) tabela: 240 km → 20 L | 330 km → X'],['t','2º) mais km, mais litros → direta'],['',f(20,240)+' = '+f('X',330)],['t','3º) multiplicar em cruz:'],['','240 · X = 20 · 330 → 240X = 6600'],['','X = '+f(6600,240)+' = 27,5'],['r','Conferindo: 12 km/L, e 330 ÷ 12 = 27,5 ✔']]},
+      {enun:'Para pintar um painel, são necessários 3 litros de tinta para cobrir uma área de 12 m². Mantendo o mesmo tipo de tinta e a mesma superfície (ou seja, a mesma taxa de cobertura), qual será a área que poderá ser pintada com 5 litros de tinta?',
+       alts:['60 m².','22 m².','20 m².','15 m².','0,8 m².'],c:2,
+       dica:'Mais tinta, mais área pintada: direta.',
+       tab:{rows:[['Tinta (L)','3','5'],['Área (m²)','12','X']],tipo:'direta'},
+       passos:[['t','1º) tabela: 3 L → 12 m² | 5 L → X'],['t','2º) mais tinta, mais área → direta'],['',f(3,12)+' = '+f(5,'X')],['t','3º) multiplicar em cruz:'],['','3 · X = 12 · 5 → 3X = 60'],['','X = '+f(60,3)+' = 20'],['r','Conferindo: 1 L pinta 4 m², e 5 × 4 = 20 ✔']]},
+      {enun:'Para pintar um muro, 6 trabalhadores levam 10 horas. A empresa, então, pensa em colocar 15 trabalhadores, todos com o mesmo ritmo de trabalho, para otimizar o trabalho. Quanto tempo será necessário para que eles terminem o serviço?',
+       alts:['1,5 hora.','2,5 horas.','4,0 horas.','25,0 horas.','31,0 horas.'],c:2,
+       dica:'Mais gente, menos tempo: inversa. O produto fica igual.',
+       tab:{rows:[['Trabalhadores','6','15'],['Horas','10','T']],tipo:'inversa'},
+       passos:[['t','1º) tabela: 6 pessoas → 10 h | 15 pessoas → T'],['t','2º) mais gente, menos tempo → inversa'],['','6 × 10 = 60'],['','15 × T = 60'],['','T = '+f(60,15)+' = 4'],['r','Conferindo: 15 é 2,5 vezes 6, e 10 ÷ 2,5 = 4 ✔']]},
+      {enun:'Em uma fábrica, uma máquina produz 200 peças em 4 horas, operando com produtividade constante. Mantendo o mesmo ritmo de produção, quantas peças essa máquina produzirá em 10 horas?',
+       alts:['20 peças.','190 peças.','210 peças.','500 peças.','2 000 peças.'],c:3,
+       dica:'Mais horas, mais peças: direta.',
+       tab:{rows:[['Horas','4','10'],['Peças','200','X']],tipo:'direta'},
+       passos:[['t','1º) tabela: 4 h → 200 | 10 h → X'],['t','2º) mais horas, mais peças → direta'],['',f(4,200)+' = '+f(10,'X')],['t','3º) multiplicar em cruz:'],['','4 · X = 200 · 10 → 4X = 2000'],['','X = '+f(2000,4)+' = 500'],['r','Conferindo: 50 peças por hora × 10 = 500 ✔']]}
+    ]
+  ];
+
+  var L='ABCDE';
+
+  /* ---------- Abas ---------- */
+  function irParte(n){
+    document.getElementById('parte1').hidden = (n!==0);
+    document.getElementById('parte2').hidden = (n!==1);
+    document.getElementById('tab1').setAttribute('aria-selected', n===0?'true':'false');
+    document.getElementById('tab2').setAttribute('aria-selected', n===1?'true':'false');
+    window.scrollTo({top:0});
+  }
+  document.getElementById('tab1').onclick=function(){irParte(0)};
+  document.getElementById('tab2').onclick=function(){irParte(1)};
+
+  /* ---------- Simuladores ---------- */
+  var litros=document.getElementById('litros');
+  function gas(){
+    var l=+litros.value;
+    document.getElementById('vLitros').textContent=l;
+    document.getElementById('vLitros2').textContent=l;
+    document.getElementById('vPreco').textContent='R$ '+(l*6);
+    document.getElementById('vPreco2').textContent=l*6;
+    document.getElementById('bGas').style.width=(l/40*100)+'%';
+  }
+  litros.oninput=gas; gas();
+
+  var chips=document.getElementById('chips');
+  function pizza(n){
+    var fa=12/n, s='';
+    for(var i=0;i<fa;i++) s+='🍕';
+    document.getElementById('vAmigos').textContent=n;
+    document.getElementById('vFatias').textContent=fa;
+    document.getElementById('pizza').textContent=s;
+    chips.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',+c.dataset.n===n?'true':'false')});
+  }
+  [1,2,3,4,6,12].forEach(function(n){
+    var b=document.createElement('button');
+    b.type='button';b.className='chip';b.dataset.n=n;b.textContent=n;
+    b.setAttribute('aria-label',n+(n===1?' amigo':' amigos'));
+    b.onclick=function(){pizza(n)};
+    chips.appendChild(b);
+  });
+  pizza(2);
+
+  var km=document.getElementById('km');
+  function viagem(){
+    var d=+km.value, c=(d/12).toLocaleString('pt-BR');
+    document.getElementById('vKm').textContent=d;
+    document.getElementById('vComb').textContent=c;
+    document.getElementById('carro').style.left=(d/600*85)+'%';
+  }
+  km.oninput=viagem; viagem();
+
+  /* ---------- Questões, uma de cada vez ---------- */
+  function tabela(t){
+    var h='<table class="tb"><tr><th></th><th>Antes</th><th>Depois</th></tr>';
+    t.rows.forEach(function(r){h+='<tr><th>'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';});
+    h+='</table><div class="badge '+t.tipo+'">'+(t.tipo==='direta'?'⬆⬆ DIRETA: as duas sobem juntas':'⬆⬇ INVERSA: uma sobe, a outra desce')+'</div>';
+    return h;
+  }
+
+  function montar(pi){
+    var box=document.getElementById('quiz'+pi), qs=DADOS[pi], i=0;
+
+    function fim(){
+      var ultima=(pi===1);
+      box.innerHTML='<div class="fimcard"><div class="big">'+(ultima?'🏆':'🏁')+'</div>'+
+        '<h2>'+(ultima?'Parte 2 concluída!':'Parte 1 concluída!')+'</h2>'+
+        (ultima
+          ? '<p>Agora volte à <b>Plataforma do Futuro</b> e responda a tarefa lá. <b>É lá que vale nota.</b></p>'
+          : '<p>Quer ir para a <b>Parte 2</b> (regra de três)?</p><button class="btn verde pulsa" id="vai">Sim, vamos para a Parte 2 ▶</button>')+
+        '<button class="btn sec" id="rever">↺ Refazer esta parte</button></div>';
+      if(!ultima) box.querySelector('#vai').onclick=function(){irParte(1)};
+      box.querySelector('#rever').onclick=function(){i=0;mostrar()};
+    }
+
+    function mostrar(){
+      if(i>=qs.length){fim();return;}
+      var q=qs[i], ok=false, passo=0;
+      var dots=''; for(var j=0;j<qs.length;j++) dots+='<span class="dot '+(j<i?'done':j===i?'now':'')+'"></span>';
+      var alts=''; q.alts.forEach(function(t,k){alts+='<button class="alt" type="button" data-k="'+k+'">'+L[k]+') '+t+'</button>';});
+      box.innerHTML=
+        '<div class="qcab"><b>Questão '+(i+1)+' de '+qs.length+'</b><div class="dots" aria-hidden="true">'+dots+'</div></div>'+
+        '<p class="enun">'+q.enun+'</p>'+tabela(q.tab)+
+        '<div class="alts">'+alts+'</div>'+
+        '<div class="fb" aria-live="polite"></div>'+
+        '<div class="dica">💡 '+q.dica+'</div>'+
+        '<button class="btn sec" id="bSol" type="button">📝 Ver como resolver</button>'+
+        '<div class="lousa" id="lousa" hidden></div>'+
+        '<button class="btn verde pulsa" id="bProx" type="button" hidden>'+(i===qs.length-1?'Finalizar ✔':'Próxima questão ▶')+'</button>';
+
+      var fb=box.querySelector('.fb'), bSol=box.querySelector('#bSol'),
+          lousa=box.querySelector('#lousa'), bProx=box.querySelector('#bProx');
+      var botoes=box.querySelectorAll('.alt');
+
+      function acertou(){
+        ok=true;
+        botoes.forEach(function(b){b.disabled=true; if(+b.dataset.k===q.c) b.classList.add('certa');});
+        bProx.hidden=false;
+      }
+
+      botoes.forEach(function(b){
+        b.onclick=function(){
+          if(ok) return;
+          if(+b.dataset.k===q.c){
+            fb.className='fb ok'; fb.textContent='🎉 Isso! Toque em “Ver como resolver” para ver o caminho.';
+            acertou();
+          } else {
+            b.classList.add('errada'); b.disabled=true;
+            fb.className='fb no'; fb.textContent='Quase! Tente outra ou veja como resolver.';
+          }
+        };
+      });
+
+      bSol.onclick=function(){
+        lousa.hidden=false;
+        var p=q.passos[passo];
+        var el=document.createElement('p');
+        el.className='l '+p[0]; el.innerHTML=p[1];
+        lousa.appendChild(el);
+        passo++;
+        if(passo===q.passos.length){
+          bSol.hidden=true;
+          if(!ok){fb.className='fb ok'; fb.textContent='A resposta é a alternativa '+L[q.c]+'.'; acertou();}
+          else bProx.hidden=false;
+        } else {
+          bSol.textContent=(passo===q.passos.length-1)?'👁 Ver o resultado':'▶ Próximo passo';
+        }
+      };
+
+      bProx.onclick=function(){i++;mostrar();box.scrollIntoView({behavior:'smooth',block:'start'});};
+    }
+    mostrar();
+  }
+  montar(0); montar(1);
+})();
+</script>
+</body>
+</html>
+

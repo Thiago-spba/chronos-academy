@@ -5,6 +5,17 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        // Bibliotecas grandes em arquivos proprios: depois de cada atualizacao do site o aparelho
+        // so baixa de novo o que mudou (o Firebase e o React continuam guardados).
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('firebase') || id.includes('@firebase')) return 'vendor-firebase';
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'vendor-react';
+        },
+      },
+    },
   },
   plugins: [
     react(),

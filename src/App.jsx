@@ -2,7 +2,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { GraduationCap, Moon, Sun, ArrowLeft, ChevronDown, ChevronUp, Mail, Cpu, BookOpen, Quote, Lock, Wrench, School } from 'lucide-react';
 import Home from './pages/Home';
-import Turma from './pages/Turma';
+const Turma = lazy(() => import('./pages/Turma'));
 // Telas pesadas ou do professor so sao baixadas quando abertas: a Home e a turma do aluno abrem mais rapido.
 // (Tudo continua guardado para uso sem internet.)
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));

@@ -5,6 +5,20 @@ import { ArrowLeft } from 'lucide-react';
 // Quem nao esta logado (os alunos) nunca ve nada: o componente nao desenha nada para eles.
 export default function FaixaProfessor() {
   const [professor, setProfessor] = useState(false);
+  const [visivel, setVisivel] = useState(false);
+
+  // O botao so aparece enquanto a tela esta rolando e some sozinho 2 s depois que ela para.
+  useEffect(() => {
+    if (!professor) return;
+    let t;
+    const aoRolar = () => {
+      setVisivel(true);
+      clearTimeout(t);
+      t = setTimeout(() => setVisivel(false), 2000);
+    };
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    return () => { window.removeEventListener('scroll', aoRolar); clearTimeout(t); };
+  }, [professor]);
 
   useEffect(() => {
     let cancelar = () => {};
@@ -21,8 +35,13 @@ export default function FaixaProfessor() {
 
   if (!professor) return null;
   return (
-    <a href="/admin/painel" className="fixed bottom-4 left-4 z-[9998] inline-flex items-center gap-2 px-4 py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-sm font-black shadow-xl">
-      <ArrowLeft className="w-4 h-4" /> Voltar ao painel
+    <a
+      href="/admin/painel"
+      title="Voltar ao painel"
+      aria-label="Voltar ao painel"
+      className={`fixed bottom-4 right-4 z-[9998] flex items-center justify-center w-11 h-11 rounded-full bg-amber-600 hover:bg-amber-700 text-white shadow-xl transition-all duration-300 ${visivel ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
+    >
+      <ArrowLeft className="w-5 h-5" />
     </a>
   );
 }

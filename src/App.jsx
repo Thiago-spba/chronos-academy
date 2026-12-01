@@ -1,5 +1,5 @@
 ﻿import { Routes, Route, Link, useLocation } from 'react-router-dom';
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { GraduationCap, Moon, Sun, ArrowLeft, ChevronDown, ChevronUp, Mail, Cpu, BookOpen, Quote, Lock, Wrench, School } from 'lucide-react';
 import Home from './pages/Home';
 const Turma = lazy(() => import('./pages/Turma'));
@@ -26,6 +26,20 @@ import { TemaContext } from './components/BotaoTema';
    ========================================================================= */
 function GlobalFooter() {
   const [open, setOpen] = useState(false);
+  const painelRef = useRef(null);
+  // Ao abrir, espera a animacao terminar e rola a tela para mostrar o cartao inteiro
+  // (se for maior que a tela, mostra o comeco dele).
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => {
+      const el = painelRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const cabe = r.height <= window.innerHeight - 24;
+      el.scrollIntoView({ behavior: 'smooth', block: cabe ? 'end' : 'start' });
+    }, 750);
+    return () => clearTimeout(t);
+  }, [open]);
 
   return (
     <footer className="mt-16 mb-8 flex flex-col items-center text-center animate-fade-in w-full relative">
@@ -44,7 +58,7 @@ function GlobalFooter() {
         Prof. Thiago Fernando {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
       </button>
 
-      <div className={`overflow-hidden transition-all duration-700 max-w-2xl w-full px-4 ${open ? 'max-h-[1200px] opacity-100 mt-6' : 'max-h-0 opacity-0'}`}>
+      <div ref={painelRef} className={`overflow-hidden transition-all duration-700 max-w-2xl w-full px-4 ${open ? 'max-h-[1200px] opacity-100 mt-6' : 'max-h-0 opacity-0'}`}>
         <div className="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 rounded-[2rem] p-6 sm:p-10 shadow-xl dark:shadow-2xl text-left">
           
           <div className="flex gap-4 mb-8 items-start bg-stone-50/50 dark:bg-slate-950/50 p-6 rounded-2xl border border-stone-100 dark:border-slate-800/60">

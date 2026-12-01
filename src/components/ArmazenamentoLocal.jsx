@@ -25,7 +25,7 @@ export default function ArmazenamentoLocal() {
   const caixaRef = useRef(null);
   // Ao pedir para limpar, a tela rola sozinha para mostrar o aviso e os botoes inteiros.
   useEffect(() => {
-    if (confirmando) setTimeout(() => caixaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 80);
+    if (confirmando) setTimeout(() => caixaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 150);
   }, [confirmando]);
 
   const medir = async () => {
